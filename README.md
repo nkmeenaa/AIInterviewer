@@ -158,3 +158,20 @@ The deliverables (repository, latency report, `RESEARCH.md`, `SOLUTION.md`) are 
 | [docs/SAMPLES.md](docs/SAMPLES.md) | You look at the sample candidates or make your own. |
 | [docs/REFERENCE.md](docs/REFERENCE.md) | You need a detail: options, run outputs, the latency report, exit codes, errors, troubleshooting. |
 | `examples/sample_run/` | You want to see real replies: every request and reply of one interview. |
+
+
+
+'''
+To run your main.py system interactively so you can type answers and chat directly with your AI Interviewer, use this command in your terminal:
+
+python3 -m harness run --class main.py:AIInterviewer --candidate candidates/candidate_03 --lenient
+
+
+Why this command?
+
+⚬ Interactive Mode: By removing the --script flag, the harness will print the AI's question to the screen and pause. You will type your answer on the keyboard and press Enter.
+⚬ --class over --docker-image: For local testing on your Mac, using --class main.py:AIInterviewer is much faster because it runs natively on your Apple Metal GPU. The Docker container is emulating a Linux machine, which is why it was taking 30–40 seconds per turn earlier.
+⚬ --lenient: Keeps the interview going even if you take a long time to type your answer.
+
+Run that command, try answering the AI's questions, and see how it judges your responses!
+'''
