@@ -4,6 +4,7 @@ from llama_cpp import Llama
 import git_sleuth
 import codebase_parser
 
+
 class AIInterviewer:
     def __init__(self):
         self.mode = "copilot"
@@ -26,7 +27,7 @@ class AIInterviewer:
             
             git_stats = git_sleuth.analyze_git_history(repo_path)
             if "error" not in git_stats:
-                total_commits = git_stats.get("total_commits", 0)
+                total_commits = git_stats.get("total_commit", 0)
                 authors = list(git_stats.get("authors", {}).keys())
                 git_summary = f"Found {total_commits} commits by {len(authors)} author(s): {', '.join(authors)}."
                 
@@ -73,6 +74,7 @@ class AIInterviewer:
             "question": generated_question,
             "reason": "Dynamically generated based on AST and Git analysis."
         }
+
 
     def asked(self, question):
         self.current_question = question
