@@ -1,0 +1,153 @@
+{
+  "verdict": "Inconclusive",
+  "evidence": [
+    {
+      "type": "answer",
+      "turn": 1,
+      "quote": "Placeholder answer 1. Replace this with what the"
+    },
+    {
+      "type": "answer",
+      "turn": 2,
+      "quote": "Placeholder answer 2. Replace this with what the"
+    },
+    {
+      "type": "answer",
+      "turn": 3,
+      "quote": "Placeholder answer 3. Replace this with what the"
+    }
+  ],
+  "summary": "Format example only. It judges nothing, so the verdict is Inconclusive and every level is null. A null level here means the area was not assessed. It does not mean the candidate failed to reach level 1. 3 answer(s) were recorded.",
+  "projects": [
+    {
+      "name": "Tlawng Raft",
+      "repo": "tlawng-raft",
+      "verdict": "Inconclusive",
+      "evidence": [
+        {
+          "type": "commit",
+          "repo": "tlawng-raft",
+          "commit": "5736559900fb341f11ff06d8d20437dc2bf963ff"
+        },
+        {
+          "type": "code",
+          "repo": "tlawng-raft",
+          "path": "README.md",
+          "start_line": 1,
+          "end_line": 3
+        }
+      ]
+    },
+    {
+      "name": "selfchat",
+      "repo": "selfchat",
+      "verdict": "Inconclusive",
+      "evidence": [
+        {
+          "type": "commit",
+          "repo": "selfchat",
+          "commit": "de4755f0e023042a73b2ab6f94eaf4485bfc33f3"
+        },
+        {
+          "type": "code",
+          "repo": "selfchat",
+          "path": "README.md",
+          "start_line": 1,
+          "end_line": 3
+        }
+      ]
+    }
+  ],
+  "skills": {
+    "ownership": {
+      "level": null,
+      "evidence": []
+    },
+    "understanding": {
+      "level": null,
+      "evidence": []
+    },
+    "design_reasoning": {
+      "level": null,
+      "evidence": []
+    }
+  },
+  "job_fit": [
+    {
+      "requirement": "SQL: you can write queries with joins, grouping and subqueries against a relational database, and explain what a query returns.",
+      "level": null,
+      "evidence": [
+        {
+          "type": "job_description",
+          "quote": "- SQL: you can write queries with joins, grouping and subqueries against a relational database, and explain what a query returns."
+        }
+      ]
+    },
+    {
+      "requirement": "Python: you can write clear, tested scripts that read, transform and write data files such as CSV and JSON.",
+      "level": null,
+      "evidence": [
+        {
+          "type": "job_description",
+          "quote": "- Python: you can write clear, tested scripts that read, transform and write data files such as CSV and JSON."
+        }
+      ]
+    },
+    {
+      "requirement": "ETL pipelines: you understand the extract, transform and load steps and how a pipeline should behave when it is run again after a failure.",
+      "level": null,
+      "evidence": [
+        {
+          "type": "job_description",
+          "quote": "- ETL pipelines: you understand the extract, transform and load steps and how a pipeline should behave when it is run again after a failure."
+        }
+      ]
+    },
+    {
+      "requirement": "Data quality: you can design checks for missing values, duplicates and wrong types, and decide what should happen when a check fails.",
+      "level": null,
+      "evidence": [
+        {
+          "type": "job_description",
+          "quote": "- Data quality: you can design checks for missing values, duplicates and wrong types, and decide what should happen when a check fails."
+        }
+      ]
+    },
+    {
+      "requirement": "Experience with a relational database such as PostgreSQL or SQLite in a project of your own, including designing the tables.",
+      "level": null,
+      "evidence": [
+        {
+          "type": "job_description",
+          "quote": "- Experience with a relational database such as PostgreSQL or SQLite in a project of your own, including designing the tables."
+        }
+      ]
+    },
+    {
+      "requirement": "Experience with scheduling or automating jobs, for example with cron or a workflow tool.",
+      "level": null,
+      "evidence": [
+        {
+          "type": "job_description",
+          "quote": "- Experience with scheduling or automating jobs, for example with cron or a workflow tool."
+        }
+      ]
+    }
+  ],
+  "heuristics": [
+    {
+      "name": "Number of commits on main in tlawng-raft",
+      "raw_value": 21,
+      "threshold": "none",
+      "verdict": "No conclusion is drawn from this number.",
+      "source": "No threshold is set. The entry only shows the format of a heuristic."
+    },
+    {
+      "name": "Number of commits on main in selfchat",
+      "raw_value": 13,
+      "threshold": "none",
+      "verdict": "No conclusion is drawn from this number.",
+      "source": "No threshold is set. The entry only shows the format of a heuristic."
+    }
+  ]
+}

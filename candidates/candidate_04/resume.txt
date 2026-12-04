@@ -1,0 +1,30 @@
+Zoravar Sandhu
+zoravar.sandhu@mailbox.example | Jalandhar, Punjab
+
+EDUCATION
+B.Tech in Computer Science and Engineering, Beas Valley Institute of Technology, Kapurthala
+2023 - 2027 (expected) | CGPA 8.1 / 10
+Class XII (CBSE), Doaba Hills Senior Secondary School, Jalandhar | 2023 | 86.2%
+
+SKILLS
+Languages: Python, SQL, Java (basic)
+Backend: REST APIs, Redis, PostgreSQL, JWT authentication
+Tools: Docker, Kubernetes, Git, Linux
+
+PROJECTS
+Jotter API - REST API for personal notes | Jun 2026 - Jul 2026
+https://gitforge.example/zorosandhu/jotter-api
+- Built a REST API in Python for notes with tags, text search and pagination.
+- Added a Redis caching layer for list and search requests, which cut read latency by about 40%.
+- Secured every endpoint with JWT authentication so each user can reach only their own notes.
+- Packaged with Docker and deployed on Kubernetes; 95% test coverage from unit and API tests.
+
+logtally - Summary tool for web server access logs | Feb 2026 - Mar 2026
+https://gitforge.example/zorosandhu/logtally
+- Command-line tool in Python (standard library only) that reads an access log and reports requests per status code, the most requested paths, and the median and 95th percentile response time.
+- Malformed lines are skipped and counted instead of stopping the run.
+- 8 unit tests written with unittest.
+
+ACHIEVEMENTS
+- 4th place out of 38 teams, CodeBeas intra-college hackathon, March 2026.
+- Coordinator of the college coding club for 2025-26; ran weekly Python sessions for first-year students.

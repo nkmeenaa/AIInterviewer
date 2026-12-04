@@ -1,0 +1,29 @@
+Anjali Nambiar
+Kozhikode, Kerala | anjali.nambiar@mailbox.example | gitforge.example/anjali-nambiar
+
+EDUCATION
+B.Tech in Computer Science and Engineering, Kallai Institute of Engineering and Technology, Kozhikode
+2023 - present (seventh semester) | CGPA 8.4 / 10 after semester 6
+
+SKILLS
+Languages: C++ (C++17), C, Python, shell scripting
+Systems: Linux, POSIX file I/O, gdb, valgrind, make, git
+Topics: data structures, hashing, operating systems, file formats, crash recovery
+
+PROJECTS
+emberkv - persistent key-value store in C++17 (Feb 2026 - Apr 2026)
+https://gitforge.example/anjali-nambiar/emberkv
+- Built a single-node key-value store from scratch: an open-addressing hash table with tombstones, a write-ahead log with CRC-32 checksums, crash recovery and log compaction.
+- Benchmarked at 3.6 million reads/sec and 610,000 writes/sec on 1 million keys.
+- 100% unit test coverage of the hash table, the write-ahead log, recovery and compaction.
+- Found and fixed a stack buffer overflow in log replay and a lookup hang caused by tombstones filling the table.
+
+pagesim - page replacement simulator in C++ (Oct 2025 - Nov 2025)
+https://gitforge.example/anjali-nambiar/pagesim
+- Simulates FIFO, LRU, Clock and Optimal page replacement on trace files and compares their page fault counts.
+- Implemented LRU with a linked list and a hash map so that each access is O(1).
+- Wrote a regression script that checks the output against saved results, including the textbook reference string.
+
+ACHIEVEMENTS
+- Lab assistant for the second-year Data Structures course, Aug 2026 - Oct 2026.
+- Qualified for the regional round of an inter-college programming contest, March 2025.

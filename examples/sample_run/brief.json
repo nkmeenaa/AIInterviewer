@@ -1,0 +1,189 @@
+{
+  "summary": "Format example only. 2 project(s) were matched to repositories by the links in the resume. Nothing is judged: every claim is marked unverifiable and the projects are listed in the order given, not ranked.",
+  "projects": [
+    {
+      "name": "Tlawng Raft",
+      "repo": "tlawng-raft",
+      "overview": "Repository tlawng-raft with 22 file(s) and 21 commit(s) on main.",
+      "relevance": "Not judged. This example does not compare the project with the job description.",
+      "build_status": "success",
+      "claims": [
+        {
+          "claim": "Built a 2D canvas game in plain JavaScript with no libraries, no build step and no image files.",
+          "status": "unverifiable",
+          "evidence": [
+            {
+              "type": "resume",
+              "quote": "- Built a 2D canvas game in plain JavaScript with no libraries, no build step and no image files."
+            }
+          ]
+        },
+        {
+          "claim": "Used a fixed timestep of 1/60 second and a seeded random number generator, so that any river can be replayed from its number.",
+          "status": "unverifiable",
+          "evidence": [
+            {
+              "type": "resume",
+              "quote": "- Used a fixed timestep of 1/60 second and a seeded random number generator, so that any river can be replayed from its number."
+            }
+          ]
+        },
+        {
+          "claim": "Wrote 30 unit tests with the Node.js test runner and a bot that plays the game in Node without a browser, which I used to tune the difficulty.",
+          "status": "unverifiable",
+          "evidence": [
+            {
+              "type": "resume",
+              "quote": "- Wrote 30 unit tests with the Node.js test runner and a bot that plays the game in Node without a browser, which I used to tune the difficulty."
+            }
+          ]
+        },
+        {
+          "claim": "Added pause, touch controls for phones and a best score that is kept in the browser.",
+          "status": "unverifiable",
+          "evidence": [
+            {
+              "type": "resume",
+              "quote": "- Added pause, touch controls for phones and a best score that is kept in the browser."
+            }
+          ]
+        }
+      ],
+      "statements": [
+        {
+          "text": "The branch main has 21 commit(s). The latest one is 5736559900.",
+          "evidence": [
+            {
+              "type": "commit",
+              "repo": "tlawng-raft",
+              "commit": "5736559900fb341f11ff06d8d20437dc2bf963ff"
+            }
+          ]
+        },
+        {
+          "text": "The repository has 22 file(s) on main. The cited lines are the start of README.md.",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "tlawng-raft",
+              "path": "README.md",
+              "start_line": 1,
+              "end_line": 3
+            },
+            {
+              "type": "commit",
+              "repo": "tlawng-raft",
+              "commit": "5736559900fb341f11ff06d8d20437dc2bf963ff"
+            }
+          ]
+        },
+        {
+          "text": "The build command `npm run check` ended with exit code 0, so the build status is success.",
+          "evidence": [
+            {
+              "type": "build",
+              "repo": "tlawng-raft",
+              "quote": "> tlawng-raft@1.0.0 check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "selfchat",
+      "repo": "selfchat",
+      "overview": "Repository selfchat with 21 file(s) and 13 commit(s) on main.",
+      "relevance": "Not judged. This example does not compare the project with the job description.",
+      "build_status": "success",
+      "claims": [
+        {
+          "claim": "Wrote a Python command-line tool for quick notes with tags, word search, pinning and a chat mode, using only the standard library.",
+          "status": "unverifiable",
+          "evidence": [
+            {
+              "type": "resume",
+              "quote": "- Wrote a Python command-line tool for quick notes with tags, word search, pinning and a chat mode, using only the standard library."
+            }
+          ]
+        },
+        {
+          "claim": "Notes are stored in an append-only file with one JSON object per line, so a save that is cut off cannot damage older notes.",
+          "status": "unverifiable",
+          "evidence": [
+            {
+              "type": "resume",
+              "quote": "- Notes are stored in an append-only file with one JSON object per line, so a save that is cut off cannot damage older notes."
+            }
+          ]
+        },
+        {
+          "claim": "Wrote 61 unittest tests and added a Markdown export.",
+          "status": "unverifiable",
+          "evidence": [
+            {
+              "type": "resume",
+              "quote": "- Wrote 61 unittest tests and added a Markdown export."
+            }
+          ]
+        }
+      ],
+      "statements": [
+        {
+          "text": "The branch main has 13 commit(s). The latest one is de4755f0e0.",
+          "evidence": [
+            {
+              "type": "commit",
+              "repo": "selfchat",
+              "commit": "de4755f0e023042a73b2ab6f94eaf4485bfc33f3"
+            }
+          ]
+        },
+        {
+          "text": "The repository has 21 file(s) on main. The cited lines are the start of README.md.",
+          "evidence": [
+            {
+              "type": "code",
+              "repo": "selfchat",
+              "path": "README.md",
+              "start_line": 1,
+              "end_line": 3
+            },
+            {
+              "type": "commit",
+              "repo": "selfchat",
+              "commit": "de4755f0e023042a73b2ab6f94eaf4485bfc33f3"
+            }
+          ]
+        },
+        {
+          "text": "The build command `python -m compileall selfchat tests demo.py` ended with exit code 0, so the build status is success.",
+          "evidence": [
+            {
+              "type": "build",
+              "repo": "selfchat",
+              "quote": "Listing 'selfchat'..."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "plan": [
+    {
+      "area": "ownership",
+      "focus": "Ask which parts the candidate wrote and compare with the commit history."
+    },
+    {
+      "area": "understanding",
+      "focus": "Ask what each project does and how it works."
+    },
+    {
+      "area": "design_reasoning",
+      "focus": "Ask why the project is built the way it is."
+    },
+    {
+      "area": "job_fit",
+      "focus": "Ask how each project relates to the requirements of the job."
+    }
+  ]
+}

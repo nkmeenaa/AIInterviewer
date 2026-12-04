@@ -1,0 +1,44 @@
+{
+  "id": "candidate_04",
+  "resume": {
+    "pdf": "resume.pdf",
+    "text": "resume.txt"
+  },
+  "job_description": "job_description.md",
+  "repos": [
+    {
+      "name": "jotter-api",
+      "url": "https://gitforge.example/zorosandhu/jotter-api",
+      "bundle": "repos/jotter-api.bundle"
+    },
+    {
+      "name": "logtally",
+      "url": "https://gitforge.example/zorosandhu/logtally",
+      "bundle": "repos/logtally.bundle"
+    }
+  ],
+  "build_results": [
+    {
+      "repo": "jotter-api",
+      "status": "success",
+      "environment": "Docker image python:3.11.9-slim-bookworm",
+      "build_command": "python -m unittest discover -s tests -v",
+      "build_exit_code": 0,
+      "build_log": "build_results/jotter-api/build.log",
+      "run_command": "python demo.py",
+      "run_exit_code": 0,
+      "run_output": "build_results/jotter-api/run_output.txt"
+    },
+    {
+      "repo": "logtally",
+      "status": "success",
+      "environment": "Docker image python:3.11.9-slim-bookworm",
+      "build_command": "python -m unittest discover -s tests -v",
+      "build_exit_code": 0,
+      "build_log": "build_results/logtally/build.log",
+      "run_command": "python -m logtally sample/access.log",
+      "run_exit_code": 0,
+      "run_output": "build_results/logtally/run_output.txt"
+    }
+  ]
+}

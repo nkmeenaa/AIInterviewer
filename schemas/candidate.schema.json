@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "candidate.json",
+  "description": "The candidate.json file of a candidate folder. Paths are relative to the folder. This schema describes structure only: types, required fields and allowed values. Rules that compare fields or need the folder (unique repo names; bundle, build_log and run_output paths built from the repo name; one build result per repo; status is success exactly when build_exit_code is 0; the three run fields are all null when the build failed and all non-null when it succeeded; every listed file exists; what each bundle contains) are enforced by the harness. Extra fields are allowed and ignored. Where an integer is required the harness also rejects a number written with a fraction, such as 3.0; JSON Schema cannot express that.",
+  "type": "object",
+  "required": [
+    "id",
+    "resume",
+    "job_description",
+    "repos",
+    "build_results"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*(?![\\s\\S])"
+    },
+    "resume": {
+      "type": "object",
+      "required": [
+        "pdf",
+        "text"
+      ],
+      "properties": {
+        "pdf": {
+          "const": "resume.pdf"
+        },
+        "text": {
+          "const": "resume.txt"
+        }
+      }
+    },
+    "job_description": {
+      "const": "job_description.md"
+    },
+    "repos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "url",
+          "bundle"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+(?![\\s\\S])"
+          },
+          "url": {
+            "$ref": "#/$defs/text"
+          },
+          "bundle": {
+            "type": "string",
+            "pattern": "^repos/[a-z0-9-]+\\.bundle(?![\\s\\S])"
+          }
+        }
+      }
+    },
+    "build_results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "repo",
+          "status",
+          "environment",
+          "build_command",
+          "build_exit_code",
+          "build_log",
+          "run_command",
+          "run_exit_code",
+          "run_output"
+        ],
+        "properties": {
+          "repo": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+(?![\\s\\S])"
+          },
+          "status": {
+            "enum": [
+              "success",
+              "failure"
+            ]
+          },
+          "environment": {
+            "$ref": "#/$defs/text"
+          },
+          "build_command": {
+            "$ref": "#/$defs/text"
+          },
+          "build_exit_code": {
+            "type": "integer"
+          },
+          "build_log": {
+            "type": "string",
+            "pattern": "^build_results/[a-z0-9-]+/build\\.log(?![\\s\\S])"
+          },
+          "run_command": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/text"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "run_exit_code": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "run_output": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^build_results/[a-z0-9-]+/run_output\\.txt(?![\\s\\S])"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Text: a string with at least one character that is not whitespace."
+    }
+  }
+}

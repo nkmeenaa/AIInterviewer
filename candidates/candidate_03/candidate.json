@@ -1,0 +1,44 @@
+{
+ "id": "candidate_03",
+ "resume": {
+  "pdf": "resume.pdf",
+  "text": "resume.txt"
+ },
+ "job_description": "job_description.md",
+ "repos": [
+  {
+   "name": "parcel-tracker",
+   "url": "https://gitforge.example/ruata-pachuau/parcel-tracker",
+   "bundle": "repos/parcel-tracker.bundle"
+  },
+  {
+   "name": "roomsplit",
+   "url": "https://gitforge.example/ruata-pachuau/roomsplit",
+   "bundle": "repos/roomsplit.bundle"
+  }
+ ],
+ "build_results": [
+  {
+   "repo": "parcel-tracker",
+   "status": "success",
+   "environment": "Docker image python:3.12.7-slim-bookworm",
+   "build_command": "python -m unittest discover -s tests -v",
+   "build_exit_code": 0,
+   "build_log": "build_results/parcel-tracker/build.log",
+   "run_command": "python scripts/demo.py",
+   "run_exit_code": 0,
+   "run_output": "build_results/parcel-tracker/run_output.txt"
+  },
+  {
+   "repo": "roomsplit",
+   "status": "success",
+   "environment": "Docker image python:3.12.7-slim-bookworm",
+   "build_command": "python -m unittest discover -s tests -v",
+   "build_exit_code": 0,
+   "build_log": "build_results/roomsplit/build.log",
+   "run_command": "python -m roomsplit --file examples/room214.json summary",
+   "run_exit_code": 0,
+   "run_output": "build_results/roomsplit/run_output.txt"
+  }
+ ]
+}

@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Suggestion",
+  "description": "The reply to suggest. A null question means the system has nothing more to suggest. This schema describes structure only: types, required fields and allowed values. Rules that compare fields or need the candidate data (for example end_line >= start_line, how much evidence a status or level needs, names that must match, line-break rules and whether evidence resolves) are listed in docs/REPORT_FORMAT.md and enforced by the harness. Extra fields are allowed and ignored. Where an integer is required the harness also rejects a number written with a fraction, such as 3.0; JSON Schema cannot express that.",
+  "type": "object",
+  "required": [
+    "question",
+    "reason"
+  ],
+  "properties": {
+    "question": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/text"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reason": {
+      "$ref": "#/$defs/text"
+    },
+    "area": {
+      "enum": [
+        "ownership",
+        "understanding",
+        "design_reasoning",
+        "job_fit"
+      ]
+    },
+    "project": {
+      "$ref": "#/$defs/text"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence"
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Text: a string with at least one character that is not whitespace."
+    },
+    "evidence": {
+      "type": "object",
+      "description": "One evidence object. The fields depend on \"type\".",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "code",
+            "commit",
+            "build",
+            "answer",
+            "resume",
+            "job_description"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "code"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "repo",
+              "path",
+              "start_line",
+              "end_line"
+            ],
+            "properties": {
+              "repo": {
+                "$ref": "#/$defs/text"
+              },
+              "path": {
+                "$ref": "#/$defs/text"
+              },
+              "start_line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "end_line": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "commit"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "repo",
+              "commit"
+            ],
+            "properties": {
+              "repo": {
+                "$ref": "#/$defs/text"
+              },
+              "commit": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{7,40}(?![\\s\\S])"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "build"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "repo"
+            ],
+            "properties": {
+              "repo": {
+                "$ref": "#/$defs/text"
+              },
+              "quote": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "answer"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "turn",
+              "quote"
+            ],
+            "properties": {
+              "turn": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "quote": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "resume"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "quote"
+            ],
+            "properties": {
+              "quote": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "job_description"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "quote"
+            ],
+            "properties": {
+              "quote": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

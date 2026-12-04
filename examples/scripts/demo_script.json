@@ -1,0 +1,8 @@
+{
+  "notes_after_each_turn": true,
+  "turns": [
+    {"question": null, "answer": "Placeholder answer 1. Replace this with what the candidate said."},
+    {"question": null, "answer": "Placeholder answer 2. Replace this with what the candidate said."},
+    {"question": null, "answer": "Placeholder answer 3. Replace this with what the candidate said."}
+  ]
+}

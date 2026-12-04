@@ -1,0 +1,143 @@
+%PDF-1.3
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/Contents 8 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 7 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+5 0 obj
+<<
+/PageMode /UseNone /Pages 7 0 R /Type /Catalog
+>>
+endobj
+6 0 obj
+<<
+/Author () /CreationDate (D:20000101000000+00'00') /Creator () /Keywords () /ModDate (D:20000101000000+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject () /Title (Resume) /Trapped /False
+>>
+endobj
+7 0 obj
+<<
+/Count 1 /Kids [ 4 0 R ] /Type /Pages
+>>
+endobj
+8 0 obj
+<<
+/Length 3838
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+.6 w
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 765.8898 Tm (Dhruv Vaghela) Tj T* ET
+BT /F1 9.5 Tf 11.4 TL ET
+BT 1 0 0 1 54 746.8898 Tm (Bhavnagar, Gujarat | dhruv.vaghela@mailbox.example | gitforge.example/dvaghela-dev) Tj T* ET
+BT /F2 11 Tf 13.2 TL ET
+BT 1 0 0 1 54 721.8898 Tm (EDUCATION) Tj T* ET
+n 54 718.8898 m 541.2756 718.8898 l S
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 704.8898 Tm (B.Tech in Computer Science and Engineering, Shetrunji Valley Institute of Technology, Bhavnagar) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 691.8898 Tm (2024 - 2028 \(expected\) | CGPA 7.6 / 10 after 4 semesters) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 678.8898 Tm (Class XII \(Science\), Malan Sagar Vidya Niketan, Bhavnagar, 2024 | 88.4%) Tj T* ET
+BT /F2 11 Tf 13.2 TL ET
+BT 1 0 0 1 54 653.8898 Tm (SKILLS) Tj T* ET
+n 54 650.8898 m 541.2756 650.8898 l S
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 636.8898 Tm (Languages: JavaScript, HTML, CSS, Python \(basic\), SQL \(basic\)) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 623.8898 Tm (Backend: Node.js, REST API design, JSON, file based storage) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 610.8898 Tm (Frontend: DOM APIs, fetch, drag and drop, responsive layouts) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 597.8898 Tm (Tools: Git, npm, Node.js test runner, Linux command line) Tj T* ET
+BT /F2 11 Tf 13.2 TL ET
+BT 1 0 0 1 54 572.8898 Tm (PROJECTS) Tj T* ET
+n 54 569.8898 m 541.2756 569.8898 l S
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 555.8898 Tm (SprintBoard - task board web app \(Jan 2026 - Mar 2026\)) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 542.8898 Tm (https://gitforge.example/dvaghela-dev/sprint-board) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 64 529.8898 Tm (- Designed and built a Kanban style task board from scratch over three months, with a Node.js REST API) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 70.11 516.8898 Tm (and a plain JavaScript front end, using no frameworks or libraries.) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 64 503.8898 Tm (- Designed the card ordering scheme myself, so that moving a card changes one record instead of) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 70.11 490.8898 Tm (renumbering the whole column.) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 64 477.8898 Tm (- Implemented drag and drop with optimistic updates that roll back when the server rejects a move.) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 64 464.8898 Tm (- Wrote 27 unit and API tests and a smoke script that walks through every endpoint.) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 446.8898 Tm (timetable-ics - class timetable to calendar file \(Aug 2026\)) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 433.8898 Tm (https://gitforge.example/dvaghela-dev/timetable-ics) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 64 420.8898 Tm (- Built a command line tool in Node.js that turns a CSV class timetable into an iCalendar file with weekly) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 70.11 407.8898 Tm (repeating events.) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 64 394.8898 Tm (- Found and fixed a bug with single digit hours after my own timetable failed to import, and added tests for) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 70.11 381.8898 Tm (it.) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 64 368.8898 Tm (- Made the output the same on every run so that a test can compare the whole sample calendar with a) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 70.11 355.8898 Tm (saved file.) Tj T* ET
+BT /F2 11 Tf 13.2 TL ET
+BT 1 0 0 1 54 330.8898 Tm (ACHIEVEMENTS) Tj T* ET
+n 54 327.8898 m 541.2756 327.8898 l S
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 64 313.8898 Tm (- Second place, web track, intra-college coding week, March 2026.) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 64 300.8898 Tm (- Coordinator of the department web club, 2025 - 2026.) Tj T* ET
+ 
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000061 00000 n 
+0000000102 00000 n 
+0000000209 00000 n 
+0000000321 00000 n 
+0000000524 00000 n 
+0000000592 00000 n 
+0000000822 00000 n 
+0000000881 00000 n 
+trailer
+<<
+/ID 
+[<da2d7d27b4e659a5ef41ccb8a3650288><da2d7d27b4e659a5ef41ccb8a3650288>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 6 0 R
+/Root 5 0 R
+/Size 9
+>>
+startxref
+4770
+%%EOF

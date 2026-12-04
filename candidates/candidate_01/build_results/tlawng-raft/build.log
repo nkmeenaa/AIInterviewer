@@ -1,0 +1,22 @@
+
+> tlawng-raft@1.0.0 check
+> node scripts/check.js
+
+ok    src/collide.js
+ok    src/config.js
+ok    src/input.js
+ok    src/main.js
+ok    src/render.js
+ok    src/rng.js
+ok    src/spawner.js
+ok    src/storage.js
+ok    src/world.js
+ok    scripts/check.js
+ok    scripts/headless.js
+ok    test/collide.test.js
+ok    test/rng.test.js
+ok    test/spawner.test.js
+ok    test/storage.test.js
+ok    test/world.test.js
+
+16 files checked, 0 with errors

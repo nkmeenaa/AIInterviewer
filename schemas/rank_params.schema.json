@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "rank arguments",
+  "description": "The arguments of rank, as the \"params\" object of the request. Each entry of reports holds the id of a candidate and that candidate's final report (see report.schema.json). This schema describes structure only: types, required fields and allowed values. Rules that compare fields (each candidate appears once) are enforced by the harness. Extra fields are allowed and ignored.",
+  "type": "object",
+  "required": [
+    "job_description",
+    "reports"
+  ],
+  "properties": {
+    "job_description": {
+      "type": "object",
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "reports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "candidate",
+          "report"
+        ],
+        "properties": {
+          "candidate": {
+            "$ref": "#/$defs/text"
+          },
+          "report": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Text: a string with at least one character that is not whitespace."
+    }
+  }
+}

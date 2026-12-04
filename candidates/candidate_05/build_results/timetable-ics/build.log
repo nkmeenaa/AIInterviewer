@@ -1,0 +1,79 @@
+
+> timetable-ics@0.3.0 test
+> node --test
+
+TAP version 13
+# Subtest: firstDate finds the weekday on or after sem start
+ok 1 - firstDate finds the weekday on or after sem start
+  ---
+  duration_ms: 1.681101
+  ...
+# Subtest: one event per class
+ok 2 - one event per class
+  ---
+  duration_ms: 0.539345
+  ...
+# Subtest: repeat rule
+ok 3 - repeat rule
+  ---
+  duration_ms: 0.302963
+  ...
+# Subtest: until is used in every event
+ok 4 - until is used in every event
+  ---
+  duration_ms: 0.343765
+  ...
+# Subtest: same input gives same output
+ok 5 - same input gives same output
+  ---
+  duration_ms: 0.339103
+  ...
+# Subtest: sample timetable matches the saved calendar
+ok 6 - sample timetable matches the saved calendar
+  ---
+  duration_ms: 1.15779
+  ...
+# Subtest: parses rows
+ok 7 - parses rows
+  ---
+  duration_ms: 2.320274
+  ...
+# Subtest: skips empty lines
+ok 8 - skips empty lines
+  ---
+  duration_ms: 0.368872
+  ...
+# Subtest: skips comment lines
+ok 9 - skips comment lines
+  ---
+  duration_ms: 0.277715
+  ...
+# Subtest: windows line endings
+ok 10 - windows line endings
+  ---
+  duration_ms: 0.354747
+  ...
+# Subtest: pads single digit hour
+ok 11 - pads single digit hour
+  ---
+  duration_ms: 0.205043
+  ...
+# Subtest: spaces around values are removed
+ok 12 - spaces around values are removed
+  ---
+  duration_ms: 0.144965
+  ...
+# Subtest: bad rows give an error with the line number
+ok 13 - bad rows give an error with the line number
+  ---
+  duration_ms: 0.886078
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 96.81616

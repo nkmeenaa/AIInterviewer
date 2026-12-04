@@ -1,0 +1,33 @@
+{
+ "id": "candidate_06",
+ "resume": {"pdf": "resume.pdf", "text": "resume.txt"},
+ "job_description": "job_description.md",
+ "repos": [
+  {"name": "emberkv", "url": "https://gitforge.example/anjali-nambiar/emberkv", "bundle": "repos/emberkv.bundle"},
+  {"name": "pagesim", "url": "https://gitforge.example/anjali-nambiar/pagesim", "bundle": "repos/pagesim.bundle"}
+ ],
+ "build_results": [
+  {
+   "repo": "emberkv",
+   "status": "failure",
+   "environment": "Docker image gcc:14.2.0",
+   "build_command": "make",
+   "build_exit_code": 2,
+   "build_log": "build_results/emberkv/build.log",
+   "run_command": null,
+   "run_exit_code": null,
+   "run_output": null
+  },
+  {
+   "repo": "pagesim",
+   "status": "success",
+   "environment": "Docker image gcc:14.2.0",
+   "build_command": "make",
+   "build_exit_code": 0,
+   "build_log": "build_results/pagesim/build.log",
+   "run_command": "./pagesim --frames 3 traces/classic.txt",
+   "run_exit_code": 0,
+   "run_output": "build_results/pagesim/run_output.txt"
+  }
+ ]
+}

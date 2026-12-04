@@ -1,0 +1,14 @@
+test_create_then_get (test_api.ApiTest.test_create_then_get) ... ok
+test_missing_note_is_404 (test_api.ApiTest.test_missing_note_is_404) ... ok
+test_add_and_get (test_store.StoreTest.test_add_and_get) ... ok
+test_delete (test_store.StoreTest.test_delete) ... ok
+test_filter_by_tag (test_store.StoreTest.test_filter_by_tag) ... ok
+test_id_not_reused_after_delete (test_store.StoreTest.test_id_not_reused_after_delete) ... ok
+test_search_text (test_store.StoreTest.test_search_text) ... ok
+test_update (test_store.StoreTest.test_update) ... ok
+test_update_changes_updated_at (test_store.StoreTest.test_update_changes_updated_at) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.013s
+
+OK

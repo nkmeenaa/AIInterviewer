@@ -1,0 +1,421 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Report",
+  "description": "The reply to report: the final report. This schema describes structure only: types, required fields and allowed values. Rules that compare fields or need the candidate data (for example end_line >= start_line, how much evidence a status or level needs, names that must match, line-break rules and whether evidence resolves) are listed in docs/REPORT_FORMAT.md and enforced by the harness. Extra fields are allowed and ignored. Where an integer is required the harness also rejects a number written with a fraction, such as 3.0; JSON Schema cannot express that.",
+  "type": "object",
+  "required": [
+    "verdict",
+    "evidence",
+    "summary",
+    "projects",
+    "skills",
+    "job_fit",
+    "heuristics"
+  ],
+  "properties": {
+    "verdict": {
+      "enum": [
+        "Author",
+        "Not Author",
+        "Inconclusive"
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence"
+      }
+    },
+    "summary": {
+      "$ref": "#/$defs/text"
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "repo",
+          "verdict",
+          "evidence"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "#/$defs/text"
+          },
+          "repo": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/text"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "verdict": {
+            "enum": [
+              "Author",
+              "Not Author",
+              "Inconclusive"
+            ]
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/evidence"
+            }
+          }
+        }
+      }
+    },
+    "skills": {
+      "type": "object",
+      "required": [
+        "ownership",
+        "understanding",
+        "design_reasoning"
+      ],
+      "properties": {
+        "ownership": {
+          "type": "object",
+          "required": [
+            "level",
+            "evidence"
+          ],
+          "properties": {
+            "level": {
+              "enum": [
+                1,
+                2,
+                3,
+                4,
+                null
+              ],
+              "description": "1 what, 2 how, 3 why, 4 extend or adapt. null: no level could be given."
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/evidence"
+              }
+            }
+          }
+        },
+        "understanding": {
+          "type": "object",
+          "required": [
+            "level",
+            "evidence"
+          ],
+          "properties": {
+            "level": {
+              "enum": [
+                1,
+                2,
+                3,
+                4,
+                null
+              ],
+              "description": "1 what, 2 how, 3 why, 4 extend or adapt. null: no level could be given."
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/evidence"
+              }
+            }
+          }
+        },
+        "design_reasoning": {
+          "type": "object",
+          "required": [
+            "level",
+            "evidence"
+          ],
+          "properties": {
+            "level": {
+              "enum": [
+                1,
+                2,
+                3,
+                4,
+                null
+              ],
+              "description": "1 what, 2 how, 3 why, 4 extend or adapt. null: no level could be given."
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/evidence"
+              }
+            }
+          }
+        }
+      }
+    },
+    "job_fit": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "requirement",
+          "level",
+          "evidence"
+        ],
+        "properties": {
+          "requirement": {
+            "$ref": "#/$defs/text"
+          },
+          "level": {
+            "enum": [
+              1,
+              2,
+              3,
+              4,
+              null
+            ],
+            "description": "1 what, 2 how, 3 why, 4 extend or adapt. null: no level could be given."
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/evidence"
+            }
+          }
+        }
+      }
+    },
+    "heuristics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "raw_value",
+          "threshold",
+          "verdict",
+          "source"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "#/$defs/text"
+          },
+          "raw_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "$ref": "#/$defs/text"
+              }
+            ]
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "$ref": "#/$defs/text"
+              }
+            ]
+          },
+          "verdict": {
+            "$ref": "#/$defs/text"
+          },
+          "source": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Text: a string with at least one character that is not whitespace."
+    },
+    "evidence": {
+      "type": "object",
+      "description": "One evidence object. The fields depend on \"type\".",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "code",
+            "commit",
+            "build",
+            "answer",
+            "resume",
+            "job_description"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "code"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "repo",
+              "path",
+              "start_line",
+              "end_line"
+            ],
+            "properties": {
+              "repo": {
+                "$ref": "#/$defs/text"
+              },
+              "path": {
+                "$ref": "#/$defs/text"
+              },
+              "start_line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "end_line": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "commit"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "repo",
+              "commit"
+            ],
+            "properties": {
+              "repo": {
+                "$ref": "#/$defs/text"
+              },
+              "commit": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{7,40}(?![\\s\\S])"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "build"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "repo"
+            ],
+            "properties": {
+              "repo": {
+                "$ref": "#/$defs/text"
+              },
+              "quote": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "answer"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "turn",
+              "quote"
+            ],
+            "properties": {
+              "turn": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "quote": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "resume"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "quote"
+            ],
+            "properties": {
+              "quote": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "job_description"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "quote"
+            ],
+            "properties": {
+              "quote": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

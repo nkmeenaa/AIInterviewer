@@ -1,0 +1,13 @@
+test_bad_line_raises (test_parser.ParseLineTest.test_bad_line_raises) ... ok
+test_dash_size_is_zero (test_parser.ParseLineTest.test_dash_size_is_zero) ... ok
+test_good_line (test_parser.ParseLineTest.test_good_line) ... ok
+test_bad_lines_are_counted (test_parser.ParseLinesTest.test_bad_lines_are_counted) ... ok
+test_percentile_nearest_rank (test_stats.StatsTest.test_percentile_nearest_rank) ... ok
+test_response_times (test_stats.StatsTest.test_response_times) ... ok
+test_status_counts (test_stats.StatsTest.test_status_counts) ... ok
+test_top_paths_order (test_stats.StatsTest.test_top_paths_order) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+OK

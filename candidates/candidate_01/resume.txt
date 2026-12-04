@@ -1,0 +1,31 @@
+Lalrinpuii Chhangte
+Aizawl, Mizoram | lalrinpuii.chhangte@mailbox.example | https://gitforge.example/puii-chhangte
+
+EDUCATION
+B.Tech in Computer Science and Engineering, Reiek Valley Institute of Technology, Aizawl (2024 - 2028)
+Fifth semester. CGPA 8.3 / 10 after four semesters.
+Class XII (Science), Vanapa Memorial Higher Secondary School, Aizawl (2024) - 88%
+
+SKILLS
+Languages: JavaScript, Python, C
+Web: HTML, CSS, Canvas API
+Tools: Git, Node.js, Linux command line
+Coursework: Data Structures, Operating Systems, Database Management Systems (this semester)
+
+PROJECTS
+Tlawng Raft - browser game (Jan 2026 - Mar 2026)
+https://gitforge.example/puii-chhangte/tlawng-raft
+- Built a 2D canvas game in plain JavaScript with no libraries, no build step and no image files.
+- Used a fixed timestep of 1/60 second and a seeded random number generator, so that any river can be replayed from its number.
+- Wrote 30 unit tests with the Node.js test runner and a bot that plays the game in Node without a browser, which I used to tune the difficulty.
+- Added pause, touch controls for phones and a best score that is kept in the browser.
+
+selfchat - command-line notes tool (Aug 2026 - Sep 2026)
+https://gitforge.example/puii-chhangte/selfchat
+- Wrote a Python command-line tool for quick notes with tags, word search, pinning and a chat mode, using only the standard library.
+- Notes are stored in an append-only file with one JSON object per line, so a save that is cut off cannot damage older notes.
+- Wrote 61 unittest tests and added a Markdown export.
+
+ACTIVITIES
+- Member of the college coding club. Ran a two-session Git basics workshop for first-year students (Sep 2026).
+- Volunteer at the department open day, showed Tlawng Raft to school students (Mar 2026).

@@ -1,0 +1,137 @@
+%PDF-1.3
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/Contents 8 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 7 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+5 0 obj
+<<
+/PageMode /UseNone /Pages 7 0 R /Type /Catalog
+>>
+endobj
+6 0 obj
+<<
+/Author () /CreationDate (D:20000101000000+00'00') /Creator () /Keywords () /ModDate (D:20000101000000+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject () /Title (Resume) /Trapped /False
+>>
+endobj
+7 0 obj
+<<
+/Count 1 /Kids [ 4 0 R ] /Type /Pages
+>>
+endobj
+8 0 obj
+<<
+/Length 3551
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+.6 w
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 765.8898 Tm (Anjali Nambiar) Tj T* ET
+BT /F1 9.5 Tf 11.4 TL ET
+BT 1 0 0 1 54 746.8898 Tm (Kozhikode, Kerala | anjali.nambiar@mailbox.example | gitforge.example/anjali-nambiar) Tj T* ET
+BT /F2 11 Tf 13.2 TL ET
+BT 1 0 0 1 54 721.8898 Tm (EDUCATION) Tj T* ET
+n 54 718.8898 m 541.2756 718.8898 l S
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 704.8898 Tm (B.Tech in Computer Science and Engineering, Kallai Institute of Engineering and Technology, Kozhikode) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 691.8898 Tm (2023 - present \(seventh semester\) | CGPA 8.4 / 10 after semester 6) Tj T* ET
+BT /F2 11 Tf 13.2 TL ET
+BT 1 0 0 1 54 666.8898 Tm (SKILLS) Tj T* ET
+n 54 663.8898 m 541.2756 663.8898 l S
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 649.8898 Tm (Languages: C++ \(C++17\), C, Python, shell scripting) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 636.8898 Tm (Systems: Linux, POSIX file I/O, gdb, valgrind, make, git) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 623.8898 Tm (Topics: data structures, hashing, operating systems, file formats, crash recovery) Tj T* ET
+BT /F2 11 Tf 13.2 TL ET
+BT 1 0 0 1 54 598.8898 Tm (PROJECTS) Tj T* ET
+n 54 595.8898 m 541.2756 595.8898 l S
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 581.8898 Tm (emberkv - persistent key-value store in C++17 \(Feb 2026 - Apr 2026\)) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 568.8898 Tm (https://gitforge.example/anjali-nambiar/emberkv) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 64 555.8898 Tm (- Built a single-node key-value store from scratch: an open-addressing hash table with tombstones, a) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 70.11 542.8898 Tm (write-ahead log with CRC-32 checksums, crash recovery and log compaction.) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 64 529.8898 Tm (- Benchmarked at 3.6 million reads/sec and 610,000 writes/sec on 1 million keys.) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 64 516.8898 Tm (- 100% unit test coverage of the hash table, the write-ahead log, recovery and compaction.) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 64 503.8898 Tm (- Found and fixed a stack buffer overflow in log replay and a lookup hang caused by tombstones filling the) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 70.11 490.8898 Tm (table.) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 472.8898 Tm (pagesim - page replacement simulator in C++ \(Oct 2025 - Nov 2025\)) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 459.8898 Tm (https://gitforge.example/anjali-nambiar/pagesim) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 64 446.8898 Tm (- Simulates FIFO, LRU, Clock and Optimal page replacement on trace files and compares their page fault) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 70.11 433.8898 Tm (counts.) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 64 420.8898 Tm (- Implemented LRU with a linked list and a hash map so that each access is O\(1\).) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 64 407.8898 Tm (- Wrote a regression script that checks the output against saved results, including the textbook reference) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 70.11 394.8898 Tm (string.) Tj T* ET
+BT /F2 11 Tf 13.2 TL ET
+BT 1 0 0 1 54 369.8898 Tm (ACHIEVEMENTS) Tj T* ET
+n 54 366.8898 m 541.2756 366.8898 l S
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 64 352.8898 Tm (- Lab assistant for the second-year Data Structures course, Aug 2026 - Oct 2026.) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 64 339.8898 Tm (- Qualified for the regional round of an inter-college programming contest, March 2025.) Tj T* ET
+ 
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000061 00000 n 
+0000000102 00000 n 
+0000000209 00000 n 
+0000000321 00000 n 
+0000000524 00000 n 
+0000000592 00000 n 
+0000000822 00000 n 
+0000000881 00000 n 
+trailer
+<<
+/ID 
+[<da2d7d27b4e659a5ef41ccb8a3650288><da2d7d27b4e659a5ef41ccb8a3650288>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 6 0 R
+/Root 5 0 R
+/Size 9
+>>
+startxref
+4483
+%%EOF

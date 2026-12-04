@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ranking",
+  "description": "The reply to rank: the candidates from best fit to worst fit, each with a one-line reason. This schema describes structure only: types, required fields and allowed values. Rules that compare fields or need the request (every ranked candidate appears exactly once, under the id given in the request; a reason must not contain a line break) are enforced by the harness. Extra fields are allowed and ignored.",
+  "type": "object",
+  "required": [
+    "ranking"
+  ],
+  "properties": {
+    "ranking": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "candidate",
+          "reason"
+        ],
+        "properties": {
+          "candidate": {
+            "$ref": "#/$defs/text"
+          },
+          "reason": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Text: a string with at least one character that is not whitespace."
+    }
+  }
+}

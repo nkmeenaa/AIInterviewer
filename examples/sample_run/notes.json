@@ -1,0 +1,70 @@
+{
+  "verified": [],
+  "contradicted": [],
+  "unclear": [
+    {
+      "text": "Whether the candidate wrote Tlawng Raft is not judged by this example.",
+      "evidence": [
+        {
+          "type": "commit",
+          "repo": "tlawng-raft",
+          "commit": "5736559900fb341f11ff06d8d20437dc2bf963ff"
+        },
+        {
+          "type": "code",
+          "repo": "tlawng-raft",
+          "path": "README.md",
+          "start_line": 1,
+          "end_line": 3
+        }
+      ]
+    },
+    {
+      "text": "Whether the candidate wrote selfchat is not judged by this example.",
+      "evidence": [
+        {
+          "type": "commit",
+          "repo": "selfchat",
+          "commit": "de4755f0e023042a73b2ab6f94eaf4485bfc33f3"
+        },
+        {
+          "type": "code",
+          "repo": "selfchat",
+          "path": "README.md",
+          "start_line": 1,
+          "end_line": 3
+        }
+      ]
+    },
+    {
+      "text": "Turn 1: the answer to \"In a few sentences, what does Tlawng Raft do?\" has 10 word(s) and was not judged.",
+      "evidence": [
+        {
+          "type": "answer",
+          "turn": 1,
+          "quote": "Placeholder answer 1. Replace this with what the"
+        }
+      ]
+    },
+    {
+      "text": "Turn 2: the answer to \"What happens inside selfchat, step by step, when it runs?\" has 10 word(s) and was not judged.",
+      "evidence": [
+        {
+          "type": "answer",
+          "turn": 2,
+          "quote": "Placeholder answer 2. Replace this with what the"
+        }
+      ]
+    },
+    {
+      "text": "Turn 3: the answer to \"Which part of Tlawng Raft took you the longest to write?\" has 10 word(s) and was not judged.",
+      "evidence": [
+        {
+          "type": "answer",
+          "turn": 3,
+          "quote": "Placeholder answer 3. Replace this with what the"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "candidate_02",
+  "resume": {
+    "pdf": "resume.pdf",
+    "text": "resume.txt"
+  },
+  "job_description": "job_description.md",
+  "repos": [
+    {
+      "name": "campus-eats",
+      "url": "https://gitforge.example/rimjhim-hz/campus-eats",
+      "bundle": "repos/campus-eats.bundle"
+    },
+    {
+      "name": "splitkar",
+      "url": "https://gitforge.example/rimjhim-hz/splitkar",
+      "bundle": "repos/splitkar.bundle"
+    }
+  ],
+  "build_results": [
+    {
+      "repo": "campus-eats",
+      "status": "success",
+      "environment": "Docker image eclipse-temurin:17.0.13_11-jdk-jammy",
+      "build_command": "sh build.sh",
+      "build_exit_code": 0,
+      "build_log": "build_results/campus-eats/build.log",
+      "run_command": "java -cp out campuseats.TestRunner",
+      "run_exit_code": 0,
+      "run_output": "build_results/campus-eats/run_output.txt"
+    },
+    {
+      "repo": "splitkar",
+      "status": "success",
+      "environment": "Docker image eclipse-temurin:17.0.13_11-jdk-jammy",
+      "build_command": "sh build.sh",
+      "build_exit_code": 0,
+      "build_log": "build_results/splitkar/build.log",
+      "run_command": "java -cp out splitkar.LedgerTest && java -cp out splitkar.Main sample/goa_trip.csv",
+      "run_exit_code": 0,
+      "run_output": "build_results/splitkar/run_output.txt"
+    }
+  ]
+}

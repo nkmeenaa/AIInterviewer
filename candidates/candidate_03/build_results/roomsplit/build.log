@@ -1,0 +1,31 @@
+test_add_then_settle (test_cli.CliTest.test_add_then_settle) ... ok
+test_bad_amount_changes_nothing (test_cli.CliTest.test_bad_amount_changes_nothing) ... ok
+test_list_shows_among (test_cli.CliTest.test_list_shows_among) ... ok
+test_no_temp_file_left_behind (test_cli.CliTest.test_no_temp_file_left_behind) ... ok
+test_settle_on_empty_room (test_cli.CliTest.test_settle_on_empty_room) ... ok
+test_among (test_ledger.LedgerTest.test_among) ... ok
+test_among_with_unknown_name (test_ledger.LedgerTest.test_among_with_unknown_name) ... ok
+test_everybody_expense_has_no_among_key (test_ledger.LedgerTest.test_everybody_expense_has_no_among_key) ... ok
+test_missing_file_is_an_empty_room (test_ledger.LedgerTest.test_missing_file_is_an_empty_room) ... ok
+test_old_file_with_float_rupees (test_ledger.LedgerTest.test_old_file_with_float_rupees) ... ok
+test_save_and_load (test_ledger.LedgerTest.test_save_and_load) ... ok
+test_bad_amounts (test_money.MoneyTest.test_bad_amounts) ... ok
+test_float_trap (test_money.MoneyTest.test_float_trap) ... ok
+test_rupees (test_money.MoneyTest.test_rupees) ... ok
+test_to_paise (test_money.MoneyTest.test_to_paise) ... ok
+test_among_some (test_settle.BalancesTest.test_among_some) ... ok
+test_nobody (test_settle.BalancesTest.test_nobody) ... ok
+test_payer_not_among (test_settle.BalancesTest.test_payer_not_among) ... ok
+test_sum_is_zero (test_settle.BalancesTest.test_sum_is_zero) ... ok
+test_three_people (test_settle.BalancesTest.test_three_people) ... ok
+test_all_even (test_settle.SettleTest.test_all_even) ... ok
+test_payments_clear_every_balance (test_settle.SettleTest.test_payments_clear_every_balance) ... ok
+test_simple (test_settle.SettleTest.test_simple) ... ok
+test_even (test_settle.SplitTest.test_even) ... ok
+test_leftover_moves_round (test_settle.SplitTest.test_leftover_moves_round) ... ok
+test_shares_add_up (test_settle.SplitTest.test_shares_add_up) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.021s
+
+OK

@@ -1,0 +1,41 @@
+{
+  "id": "candidate_01",
+  "resume": {"pdf": "resume.pdf", "text": "resume.txt"},
+  "job_description": "job_description.md",
+  "repos": [
+    {
+      "name": "tlawng-raft",
+      "url": "https://gitforge.example/puii-chhangte/tlawng-raft",
+      "bundle": "repos/tlawng-raft.bundle"
+    },
+    {
+      "name": "selfchat",
+      "url": "https://gitforge.example/puii-chhangte/selfchat",
+      "bundle": "repos/selfchat.bundle"
+    }
+  ],
+  "build_results": [
+    {
+      "repo": "tlawng-raft",
+      "status": "success",
+      "environment": "Docker image node:22.12.0-bookworm-slim",
+      "build_command": "npm run check",
+      "build_exit_code": 0,
+      "build_log": "build_results/tlawng-raft/build.log",
+      "run_command": "npm test && npm run headless",
+      "run_exit_code": 0,
+      "run_output": "build_results/tlawng-raft/run_output.txt"
+    },
+    {
+      "repo": "selfchat",
+      "status": "success",
+      "environment": "Docker image python:3.12.7-slim-bookworm",
+      "build_command": "python -m compileall selfchat tests demo.py",
+      "build_exit_code": 0,
+      "build_log": "build_results/selfchat/build.log",
+      "run_command": "python -m unittest discover -s tests -t . -v && python demo.py",
+      "run_exit_code": 0,
+      "run_output": "build_results/selfchat/run_output.txt"
+    }
+  ]
+}

@@ -1,0 +1,769 @@
+{
+  "candidate": "candidate_01",
+  "mode": "docker",
+  "interview_mode": "copilot",
+  "lenient": false,
+  "failure": null,
+  "calls": [
+    {
+      "method": "start",
+      "params": {
+        "resume": {
+          "pdf_path": "/data/resume.pdf",
+          "text_path": "/data/resume.txt"
+        },
+        "repos": [
+          {
+            "name": "tlawng-raft",
+            "url": "https://gitforge.example/puii-chhangte/tlawng-raft",
+            "path": "/data/repos/tlawng-raft"
+          },
+          {
+            "name": "selfchat",
+            "url": "https://gitforge.example/puii-chhangte/selfchat",
+            "path": "/data/repos/selfchat"
+          }
+        ],
+        "job_description": {
+          "path": "/data/job_description.md"
+        },
+        "build_results": [
+          {
+            "repo": "tlawng-raft",
+            "status": "success",
+            "environment": "Docker image node:22.12.0-bookworm-slim",
+            "build_command": "npm run check",
+            "build_exit_code": 0,
+            "build_log_path": "/data/build_results/tlawng-raft/build.log",
+            "run_command": "npm test && npm run headless",
+            "run_exit_code": 0,
+            "run_output_path": "/data/build_results/tlawng-raft/run_output.txt"
+          },
+          {
+            "repo": "selfchat",
+            "status": "success",
+            "environment": "Docker image python:3.12.7-slim-bookworm",
+            "build_command": "python -m compileall selfchat tests demo.py",
+            "build_exit_code": 0,
+            "build_log_path": "/data/build_results/selfchat/build.log",
+            "run_command": "python -m unittest discover -s tests -t . -v && python demo.py",
+            "run_exit_code": 0,
+            "run_output_path": "/data/build_results/selfchat/run_output.txt"
+          }
+        ],
+        "mode": "copilot"
+      },
+      "result": {
+        "summary": "Format example only. 2 project(s) were matched to repositories by the links in the resume. Nothing is judged: every claim is marked unverifiable and the projects are listed in the order given, not ranked.",
+        "projects": [
+          {
+            "name": "Tlawng Raft",
+            "repo": "tlawng-raft",
+            "overview": "Repository tlawng-raft with 22 file(s) and 21 commit(s) on main.",
+            "relevance": "Not judged. This example does not compare the project with the job description.",
+            "build_status": "success",
+            "claims": [
+              {
+                "claim": "Built a 2D canvas game in plain JavaScript with no libraries, no build step and no image files.",
+                "status": "unverifiable",
+                "evidence": [
+                  {
+                    "type": "resume",
+                    "quote": "- Built a 2D canvas game in plain JavaScript with no libraries, no build step and no image files."
+                  }
+                ]
+              },
+              {
+                "claim": "Used a fixed timestep of 1/60 second and a seeded random number generator, so that any river can be replayed from its number.",
+                "status": "unverifiable",
+                "evidence": [
+                  {
+                    "type": "resume",
+                    "quote": "- Used a fixed timestep of 1/60 second and a seeded random number generator, so that any river can be replayed from its number."
+                  }
+                ]
+              },
+              {
+                "claim": "Wrote 30 unit tests with the Node.js test runner and a bot that plays the game in Node without a browser, which I used to tune the difficulty.",
+                "status": "unverifiable",
+                "evidence": [
+                  {
+                    "type": "resume",
+                    "quote": "- Wrote 30 unit tests with the Node.js test runner and a bot that plays the game in Node without a browser, which I used to tune the difficulty."
+                  }
+                ]
+              },
+              {
+                "claim": "Added pause, touch controls for phones and a best score that is kept in the browser.",
+                "status": "unverifiable",
+                "evidence": [
+                  {
+                    "type": "resume",
+                    "quote": "- Added pause, touch controls for phones and a best score that is kept in the browser."
+                  }
+                ]
+              }
+            ],
+            "statements": [
+              {
+                "text": "The branch main has 21 commit(s). The latest one is 5736559900.",
+                "evidence": [
+                  {
+                    "type": "commit",
+                    "repo": "tlawng-raft",
+                    "commit": "5736559900fb341f11ff06d8d20437dc2bf963ff"
+                  }
+                ]
+              },
+              {
+                "text": "The repository has 22 file(s) on main. The cited lines are the start of README.md.",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "tlawng-raft",
+                    "path": "README.md",
+                    "start_line": 1,
+                    "end_line": 3
+                  },
+                  {
+                    "type": "commit",
+                    "repo": "tlawng-raft",
+                    "commit": "5736559900fb341f11ff06d8d20437dc2bf963ff"
+                  }
+                ]
+              },
+              {
+                "text": "The build command `npm run check` ended with exit code 0, so the build status is success.",
+                "evidence": [
+                  {
+                    "type": "build",
+                    "repo": "tlawng-raft",
+                    "quote": "> tlawng-raft@1.0.0 check"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "selfchat",
+            "repo": "selfchat",
+            "overview": "Repository selfchat with 21 file(s) and 13 commit(s) on main.",
+            "relevance": "Not judged. This example does not compare the project with the job description.",
+            "build_status": "success",
+            "claims": [
+              {
+                "claim": "Wrote a Python command-line tool for quick notes with tags, word search, pinning and a chat mode, using only the standard library.",
+                "status": "unverifiable",
+                "evidence": [
+                  {
+                    "type": "resume",
+                    "quote": "- Wrote a Python command-line tool for quick notes with tags, word search, pinning and a chat mode, using only the standard library."
+                  }
+                ]
+              },
+              {
+                "claim": "Notes are stored in an append-only file with one JSON object per line, so a save that is cut off cannot damage older notes.",
+                "status": "unverifiable",
+                "evidence": [
+                  {
+                    "type": "resume",
+                    "quote": "- Notes are stored in an append-only file with one JSON object per line, so a save that is cut off cannot damage older notes."
+                  }
+                ]
+              },
+              {
+                "claim": "Wrote 61 unittest tests and added a Markdown export.",
+                "status": "unverifiable",
+                "evidence": [
+                  {
+                    "type": "resume",
+                    "quote": "- Wrote 61 unittest tests and added a Markdown export."
+                  }
+                ]
+              }
+            ],
+            "statements": [
+              {
+                "text": "The branch main has 13 commit(s). The latest one is de4755f0e0.",
+                "evidence": [
+                  {
+                    "type": "commit",
+                    "repo": "selfchat",
+                    "commit": "de4755f0e023042a73b2ab6f94eaf4485bfc33f3"
+                  }
+                ]
+              },
+              {
+                "text": "The repository has 21 file(s) on main. The cited lines are the start of README.md.",
+                "evidence": [
+                  {
+                    "type": "code",
+                    "repo": "selfchat",
+                    "path": "README.md",
+                    "start_line": 1,
+                    "end_line": 3
+                  },
+                  {
+                    "type": "commit",
+                    "repo": "selfchat",
+                    "commit": "de4755f0e023042a73b2ab6f94eaf4485bfc33f3"
+                  }
+                ]
+              },
+              {
+                "text": "The build command `python -m compileall selfchat tests demo.py` ended with exit code 0, so the build status is success.",
+                "evidence": [
+                  {
+                    "type": "build",
+                    "repo": "selfchat",
+                    "quote": "Listing 'selfchat'..."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "plan": [
+          {
+            "area": "ownership",
+            "focus": "Ask which parts the candidate wrote and compare with the commit history."
+          },
+          {
+            "area": "understanding",
+            "focus": "Ask what each project does and how it works."
+          },
+          {
+            "area": "design_reasoning",
+            "focus": "Ask why the project is built the way it is."
+          },
+          {
+            "area": "job_fit",
+            "focus": "Ask how each project relates to the requirements of the job."
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 0.770678
+    },
+    {
+      "method": "suggest",
+      "params": {},
+      "result": {
+        "question": "In a few sentences, what does Tlawng Raft do?",
+        "reason": "Opening question: level 1 of the skill scale is what the project does.",
+        "area": "understanding",
+        "project": "Tlawng Raft",
+        "evidence": [
+          {
+            "type": "commit",
+            "repo": "tlawng-raft",
+            "commit": "5736559900fb341f11ff06d8d20437dc2bf963ff"
+          },
+          {
+            "type": "code",
+            "repo": "tlawng-raft",
+            "path": "README.md",
+            "start_line": 1,
+            "end_line": 3
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 0.001067
+    },
+    {
+      "method": "asked",
+      "params": {
+        "question": "In a few sentences, what does Tlawng Raft do?"
+      },
+      "result": {},
+      "error": null,
+      "seconds": 0.000692
+    },
+    {
+      "method": "record",
+      "params": {
+        "candidate_answer": "Placeholder answer 1. Replace this with what the candidate said."
+      },
+      "result": {
+        "assessment": "Turn 1 is recorded. The answer has 10 word(s). This example does not judge answers.",
+        "follow_up": null,
+        "evidence": [
+          {
+            "type": "answer",
+            "turn": 1,
+            "quote": "Placeholder answer 1. Replace this with what the"
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 0.00091
+    },
+    {
+      "method": "notes",
+      "params": {},
+      "result": {
+        "verified": [],
+        "contradicted": [],
+        "unclear": [
+          {
+            "text": "Whether the candidate wrote Tlawng Raft is not judged by this example.",
+            "evidence": [
+              {
+                "type": "commit",
+                "repo": "tlawng-raft",
+                "commit": "5736559900fb341f11ff06d8d20437dc2bf963ff"
+              },
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 3
+              }
+            ]
+          },
+          {
+            "text": "Whether the candidate wrote selfchat is not judged by this example.",
+            "evidence": [
+              {
+                "type": "commit",
+                "repo": "selfchat",
+                "commit": "de4755f0e023042a73b2ab6f94eaf4485bfc33f3"
+              },
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 3
+              }
+            ]
+          },
+          {
+            "text": "Turn 1: the answer to \"In a few sentences, what does Tlawng Raft do?\" has 10 word(s) and was not judged.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the"
+              }
+            ]
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 0.000603
+    },
+    {
+      "method": "suggest",
+      "params": {},
+      "result": {
+        "question": "What happens inside selfchat, step by step, when it runs?",
+        "reason": "Level 2 of the skill scale is how the project works.",
+        "area": "understanding",
+        "project": "selfchat",
+        "evidence": [
+          {
+            "type": "commit",
+            "repo": "selfchat",
+            "commit": "de4755f0e023042a73b2ab6f94eaf4485bfc33f3"
+          },
+          {
+            "type": "code",
+            "repo": "selfchat",
+            "path": "README.md",
+            "start_line": 1,
+            "end_line": 3
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 0.000563
+    },
+    {
+      "method": "asked",
+      "params": {
+        "question": "What happens inside selfchat, step by step, when it runs?"
+      },
+      "result": {},
+      "error": null,
+      "seconds": 0.000569
+    },
+    {
+      "method": "record",
+      "params": {
+        "candidate_answer": "Placeholder answer 2. Replace this with what the candidate said."
+      },
+      "result": {
+        "assessment": "Turn 2 is recorded. The answer has 10 word(s). This example does not judge answers.",
+        "follow_up": null,
+        "evidence": [
+          {
+            "type": "answer",
+            "turn": 2,
+            "quote": "Placeholder answer 2. Replace this with what the"
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 0.000461
+    },
+    {
+      "method": "notes",
+      "params": {},
+      "result": {
+        "verified": [],
+        "contradicted": [],
+        "unclear": [
+          {
+            "text": "Whether the candidate wrote Tlawng Raft is not judged by this example.",
+            "evidence": [
+              {
+                "type": "commit",
+                "repo": "tlawng-raft",
+                "commit": "5736559900fb341f11ff06d8d20437dc2bf963ff"
+              },
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 3
+              }
+            ]
+          },
+          {
+            "text": "Whether the candidate wrote selfchat is not judged by this example.",
+            "evidence": [
+              {
+                "type": "commit",
+                "repo": "selfchat",
+                "commit": "de4755f0e023042a73b2ab6f94eaf4485bfc33f3"
+              },
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 3
+              }
+            ]
+          },
+          {
+            "text": "Turn 1: the answer to \"In a few sentences, what does Tlawng Raft do?\" has 10 word(s) and was not judged.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the"
+              }
+            ]
+          },
+          {
+            "text": "Turn 2: the answer to \"What happens inside selfchat, step by step, when it runs?\" has 10 word(s) and was not judged.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 2,
+                "quote": "Placeholder answer 2. Replace this with what the"
+              }
+            ]
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 0.000591
+    },
+    {
+      "method": "suggest",
+      "params": {},
+      "result": {
+        "question": "Which part of Tlawng Raft took you the longest to write?",
+        "reason": "An author can usually say where the time went.",
+        "area": "ownership",
+        "project": "Tlawng Raft",
+        "evidence": [
+          {
+            "type": "commit",
+            "repo": "tlawng-raft",
+            "commit": "5736559900fb341f11ff06d8d20437dc2bf963ff"
+          },
+          {
+            "type": "code",
+            "repo": "tlawng-raft",
+            "path": "README.md",
+            "start_line": 1,
+            "end_line": 3
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 0.000448
+    },
+    {
+      "method": "asked",
+      "params": {
+        "question": "Which part of Tlawng Raft took you the longest to write?"
+      },
+      "result": {},
+      "error": null,
+      "seconds": 0.000352
+    },
+    {
+      "method": "record",
+      "params": {
+        "candidate_answer": "Placeholder answer 3. Replace this with what the candidate said."
+      },
+      "result": {
+        "assessment": "Turn 3 is recorded. The answer has 10 word(s). This example does not judge answers.",
+        "follow_up": null,
+        "evidence": [
+          {
+            "type": "answer",
+            "turn": 3,
+            "quote": "Placeholder answer 3. Replace this with what the"
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 0.000404
+    },
+    {
+      "method": "notes",
+      "params": {},
+      "result": {
+        "verified": [],
+        "contradicted": [],
+        "unclear": [
+          {
+            "text": "Whether the candidate wrote Tlawng Raft is not judged by this example.",
+            "evidence": [
+              {
+                "type": "commit",
+                "repo": "tlawng-raft",
+                "commit": "5736559900fb341f11ff06d8d20437dc2bf963ff"
+              },
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 3
+              }
+            ]
+          },
+          {
+            "text": "Whether the candidate wrote selfchat is not judged by this example.",
+            "evidence": [
+              {
+                "type": "commit",
+                "repo": "selfchat",
+                "commit": "de4755f0e023042a73b2ab6f94eaf4485bfc33f3"
+              },
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 3
+              }
+            ]
+          },
+          {
+            "text": "Turn 1: the answer to \"In a few sentences, what does Tlawng Raft do?\" has 10 word(s) and was not judged.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 1,
+                "quote": "Placeholder answer 1. Replace this with what the"
+              }
+            ]
+          },
+          {
+            "text": "Turn 2: the answer to \"What happens inside selfchat, step by step, when it runs?\" has 10 word(s) and was not judged.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 2,
+                "quote": "Placeholder answer 2. Replace this with what the"
+              }
+            ]
+          },
+          {
+            "text": "Turn 3: the answer to \"Which part of Tlawng Raft took you the longest to write?\" has 10 word(s) and was not judged.",
+            "evidence": [
+              {
+                "type": "answer",
+                "turn": 3,
+                "quote": "Placeholder answer 3. Replace this with what the"
+              }
+            ]
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 0.000598
+    },
+    {
+      "method": "report",
+      "params": {},
+      "result": {
+        "verdict": "Inconclusive",
+        "evidence": [
+          {
+            "type": "answer",
+            "turn": 1,
+            "quote": "Placeholder answer 1. Replace this with what the"
+          },
+          {
+            "type": "answer",
+            "turn": 2,
+            "quote": "Placeholder answer 2. Replace this with what the"
+          },
+          {
+            "type": "answer",
+            "turn": 3,
+            "quote": "Placeholder answer 3. Replace this with what the"
+          }
+        ],
+        "summary": "Format example only. It judges nothing, so the verdict is Inconclusive and every level is null. A null level here means the area was not assessed. It does not mean the candidate failed to reach level 1. 3 answer(s) were recorded.",
+        "projects": [
+          {
+            "name": "Tlawng Raft",
+            "repo": "tlawng-raft",
+            "verdict": "Inconclusive",
+            "evidence": [
+              {
+                "type": "commit",
+                "repo": "tlawng-raft",
+                "commit": "5736559900fb341f11ff06d8d20437dc2bf963ff"
+              },
+              {
+                "type": "code",
+                "repo": "tlawng-raft",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 3
+              }
+            ]
+          },
+          {
+            "name": "selfchat",
+            "repo": "selfchat",
+            "verdict": "Inconclusive",
+            "evidence": [
+              {
+                "type": "commit",
+                "repo": "selfchat",
+                "commit": "de4755f0e023042a73b2ab6f94eaf4485bfc33f3"
+              },
+              {
+                "type": "code",
+                "repo": "selfchat",
+                "path": "README.md",
+                "start_line": 1,
+                "end_line": 3
+              }
+            ]
+          }
+        ],
+        "skills": {
+          "ownership": {
+            "level": null,
+            "evidence": []
+          },
+          "understanding": {
+            "level": null,
+            "evidence": []
+          },
+          "design_reasoning": {
+            "level": null,
+            "evidence": []
+          }
+        },
+        "job_fit": [
+          {
+            "requirement": "SQL: you can write queries with joins, grouping and subqueries against a relational database, and explain what a query returns.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- SQL: you can write queries with joins, grouping and subqueries against a relational database, and explain what a query returns."
+              }
+            ]
+          },
+          {
+            "requirement": "Python: you can write clear, tested scripts that read, transform and write data files such as CSV and JSON.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Python: you can write clear, tested scripts that read, transform and write data files such as CSV and JSON."
+              }
+            ]
+          },
+          {
+            "requirement": "ETL pipelines: you understand the extract, transform and load steps and how a pipeline should behave when it is run again after a failure.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- ETL pipelines: you understand the extract, transform and load steps and how a pipeline should behave when it is run again after a failure."
+              }
+            ]
+          },
+          {
+            "requirement": "Data quality: you can design checks for missing values, duplicates and wrong types, and decide what should happen when a check fails.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Data quality: you can design checks for missing values, duplicates and wrong types, and decide what should happen when a check fails."
+              }
+            ]
+          },
+          {
+            "requirement": "Experience with a relational database such as PostgreSQL or SQLite in a project of your own, including designing the tables.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with a relational database such as PostgreSQL or SQLite in a project of your own, including designing the tables."
+              }
+            ]
+          },
+          {
+            "requirement": "Experience with scheduling or automating jobs, for example with cron or a workflow tool.",
+            "level": null,
+            "evidence": [
+              {
+                "type": "job_description",
+                "quote": "- Experience with scheduling or automating jobs, for example with cron or a workflow tool."
+              }
+            ]
+          }
+        ],
+        "heuristics": [
+          {
+            "name": "Number of commits on main in tlawng-raft",
+            "raw_value": 21,
+            "threshold": "none",
+            "verdict": "No conclusion is drawn from this number.",
+            "source": "No threshold is set. The entry only shows the format of a heuristic."
+          },
+          {
+            "name": "Number of commits on main in selfchat",
+            "raw_value": 13,
+            "threshold": "none",
+            "verdict": "No conclusion is drawn from this number.",
+            "source": "No threshold is set. The entry only shows the format of a heuristic."
+          }
+        ]
+      },
+      "error": null,
+      "seconds": 0.00064
+    }
+  ],
+  "run_warnings": []
+}

@@ -1,0 +1,27 @@
+
+> plainstack-kanban@1.0.0 smoke
+> node scripts/smoke.js
+
+server started on a free port, data file in a temporary folder
+ok   GET /api/board  5 cards in 3 columns
+  To do: Render the board | Add drag and drop
+  Doing: Write the router
+  Done: Read chapter 1 | Build the store
+ok   POST /api/cards  id c6, pos 3072
+ok   PATCH move above c3  pos 512
+ok   PATCH rename  Tried the smoke script
+ok   POST with an empty title is refused  title must not be empty
+ok   PATCH on a missing card is refused  no card with id c404
+ok   DELETE /api/cards/c1
+ok   board after the changes  5 cards
+  To do: Render the board | Add drag and drop
+  Doing: Tried the smoke script | Write the router
+  Done: Build the store
+ok   GET / serves the page  text/html; charset=utf-8
+ok   GET /style.css  2108 bytes
+ok   GET /js/api.js  1038 bytes
+ok   GET /js/board.js  2002 bytes
+ok   GET /js/dragdrop.js  3049 bytes
+ok   GET /js/app.js  3056 bytes
+ok   data file on disk matches  nextId 7
+smoke run passed

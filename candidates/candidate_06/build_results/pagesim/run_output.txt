@@ -1,0 +1,8 @@
+trace: traces/classic.txt
+accesses: 20, distinct pages: 6, frames: 3
+
+policy     faults     hits   fault rate
+FIFO           15        5        75.0%
+LRU            12        8        60.0%
+CLOCK          14        6        70.0%
+OPT             9       11        45.0%

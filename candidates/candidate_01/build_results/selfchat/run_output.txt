@@ -1,0 +1,109 @@
+$ selfchat log --exact
+  1   2026-09-10 18:40  buy graph paper for the #DS assignment
+  2   2026-09-10 22:05  DS assignment is due on friday #college
+  3   2026-09-11 07:30  call home on friday evening
+  4   2026-09-12 16:15  idea: lanterns that float past the raft #game
+
+$ selfchat find assign fri
+  2   10 Sep           DS assignment is due on friday #college
+
+$ selfchat log ds
+  1   10 Sep           buy graph paper for the #DS assignment
+
+$ selfchat pin 2
+pinned 2
+
+$ selfchat rm 3
+removed 3
+
+$ selfchat say one more note after the rm
+saved 5
+
+$ selfchat log
+  1   10 Sep           buy graph paper for the #DS assignment
+  2 * 10 Sep           DS assignment is due on friday #college
+  4   12 Sep           idea: lanterns that float past the raft #game
+  5   just now         one more note after the rm
+
+$ selfchat tags
+#college (1)
+#ds (1)
+#game (1)
+
+$ selfchat rm 3
+there is no note 3
+
+the file itself (nothing is ever rewritten, rm and pin are lines too):
+  {"id": 1, "time": "2026-09-10 18:40", "text": "buy graph paper for the #DS assignment"}
+  {"id": 2, "time": "2026-09-10 22:05", "text": "DS assignment is due on friday #college"}
+  {"id": 3, "time": "2026-09-11 07:30", "text": "call home on friday evening"}
+  {"id": 4, "time": "2026-09-12 16:15", "text": "idea: lanterns that float past the raft #game"}
+  {"op": "pin", "id": 2}
+  {"op": "rm", "id": 3}
+  (line 7: the note that was just saved, id 5)
+test_export_prints_or_writes_a_file (tests.test_cli.CliTest.test_export_prints_or_writes_a_file) ... ok
+test_find (tests.test_cli.CliTest.test_find) ... ok
+test_log_exact_shows_full_times (tests.test_cli.CliTest.test_log_exact_shows_full_times) ... ok
+test_log_when_empty (tests.test_cli.CliTest.test_log_when_empty) ... ok
+test_log_with_tag_accepts_hash_or_not (tests.test_cli.CliTest.test_log_with_tag_accepts_hash_or_not) ... ok
+test_no_command_prints_help (tests.test_cli.CliTest.test_no_command_prints_help) ... ok
+test_pin_shows_a_star_and_pinned_filter (tests.test_cli.CliTest.test_pin_shows_a_star_and_pinned_filter) ... ok
+test_rm (tests.test_cli.CliTest.test_rm) ... ok
+test_rm_unknown_note_fails (tests.test_cli.CliTest.test_rm_unknown_note_fails) ... ok
+test_say_then_log (tests.test_cli.CliTest.test_say_then_log) ... ok
+test_tags (tests.test_cli.CliTest.test_tags) ... ok
+test_no_notes (tests.test_export.ExportTest.test_no_notes) ... ok
+test_notes_are_grouped_by_day (tests.test_export.ExportTest.test_notes_are_grouped_by_day) ... ok
+test_pinned_notes_come_first_and_stay_in_their_day (tests.test_export.ExportTest.test_pinned_notes_come_first_and_stay_in_their_day) ... ok
+test_no_tags (tests.test_message.FindTagsTest.test_no_tags) ... ok
+test_same_tag_twice_counts_once (tests.test_message.FindTagsTest.test_same_tag_twice_counts_once) ... ok
+test_several_tags (tests.test_message.FindTagsTest.test_several_tags) ... ok
+test_tag_at_start (tests.test_message.FindTagsTest.test_tag_at_start) ... ok
+test_tags_are_lower_case (tests.test_message.FindTagsTest.test_tags_are_lower_case) ... ok
+test_from_dict_works_out_the_tags (tests.test_message.MessageTest.test_from_dict_works_out_the_tags) ... ok
+test_bad_commands_do_not_crash_or_save (tests.test_repl.ChatTest.test_bad_commands_do_not_crash_or_save) ... ok
+test_find_and_last (tests.test_repl.ChatTest.test_find_and_last) ... ok
+test_old_notes_are_shown_at_the_start (tests.test_repl.ChatTest.test_old_notes_are_shown_at_the_start) ... ok
+test_pin_and_rm (tests.test_repl.ChatTest.test_pin_and_rm) ... ok
+test_plain_lines_become_notes (tests.test_repl.ChatTest.test_plain_lines_become_notes) ... ok
+test_quit_stops_reading (tests.test_repl.ChatTest.test_quit_stops_reading) ... ok
+test_two_slashes_save_a_note_with_one_slash (tests.test_repl.ChatTest.test_two_slashes_save_a_note_with_one_slash) ... ok
+test_all_words_must_match (tests.test_search.FindTest.test_all_words_must_match) ... ok
+test_case_does_not_matter (tests.test_search.FindTest.test_case_does_not_matter) ... ok
+test_empty_query_finds_nothing (tests.test_search.FindTest.test_empty_query_finds_nothing) ... ok
+test_middle_of_a_word_does_not_match (tests.test_search.FindTest.test_middle_of_a_word_does_not_match) ... ok
+test_more_matches_first_then_newer_first (tests.test_search.FindTest.test_more_matches_first_then_newer_first) ... ok
+test_prefix_match (tests.test_search.FindTest.test_prefix_match) ... ok
+test_word_order_does_not_matter (tests.test_search.FindTest.test_word_order_does_not_matter) ... ok
+test_lowercase_and_no_punctuation (tests.test_search.WordsTest.test_lowercase_and_no_punctuation) ... ok
+test_half_written_last_line_is_skipped (tests.test_store.BrokenFileTest.test_half_written_last_line_is_skipped) ... ok
+test_import_old_list_file (tests.test_store.BrokenFileTest.test_import_old_list_file) ... ok
+test_note_added_after_a_broken_line_is_not_lost (tests.test_store.BrokenFileTest.test_note_added_after_a_broken_line_is_not_lost) ... ok
+test_one_line_per_note (tests.test_store.BrokenFileTest.test_one_line_per_note) ... ok
+test_cannot_pin_a_removed_note (tests.test_store.PinAndRemoveTest.test_cannot_pin_a_removed_note) ... ok
+test_nothing_is_ever_rewritten (tests.test_store.PinAndRemoveTest.test_nothing_is_ever_rewritten) ... ok
+test_pin_and_unpin (tests.test_store.PinAndRemoveTest.test_pin_and_unpin) ... ok
+test_remove (tests.test_store.PinAndRemoveTest.test_remove) ... ok
+test_remove_unknown_id (tests.test_store.PinAndRemoveTest.test_remove_unknown_id) ... ok
+test_removed_id_is_not_used_again (tests.test_store.PinAndRemoveTest.test_removed_id_is_not_used_again) ... ok
+test_add_gives_ids_in_order (tests.test_store.StoreTest.test_add_gives_ids_in_order) ... ok
+test_add_uses_the_given_time (tests.test_store.StoreTest.test_add_uses_the_given_time) ... ok
+test_empty_when_file_is_missing (tests.test_store.StoreTest.test_empty_when_file_is_missing) ... ok
+test_notes_survive_a_new_store_object (tests.test_store.StoreTest.test_notes_survive_a_new_store_object) ... ok
+test_tag_counts (tests.test_store.StoreTest.test_tag_counts) ... ok
+test_tags_ignore_upper_and_lower_case (tests.test_store.StoreTest.test_tags_ignore_upper_and_lower_case) ... ok
+test_with_tag (tests.test_store.StoreTest.test_with_tag) ... ok
+test_another_year_shows_the_year (tests.test_timefmt.FriendlyTest.test_another_year_shows_the_year) ... ok
+test_earlier_today (tests.test_timefmt.FriendlyTest.test_earlier_today) ... ok
+test_future_and_rubbish_are_shown_unchanged (tests.test_timefmt.FriendlyTest.test_future_and_rubbish_are_shown_unchanged) ... ok
+test_late_last_night_but_less_than_an_hour_ago (tests.test_timefmt.FriendlyTest.test_late_last_night_but_less_than_an_hour_ago) ... ok
+test_minutes (tests.test_timefmt.FriendlyTest.test_minutes) ... ok
+test_older_shows_the_date (tests.test_timefmt.FriendlyTest.test_older_shows_the_date) ... ok
+test_this_week_shows_the_day_name (tests.test_timefmt.FriendlyTest.test_this_week_shows_the_day_name) ... ok
+test_under_a_minute (tests.test_timefmt.FriendlyTest.test_under_a_minute) ... ok
+test_yesterday (tests.test_timefmt.FriendlyTest.test_yesterday) ... ok
+
+----------------------------------------------------------------------
+Ran 61 tests in 0.051s
+
+OK

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Interview script",
+  "description": "An interview script for scripted mode. A null question means: ask the suggested question as given. This schema describes structure only: types, required fields and allowed values. Rules that compare fields or go beyond structure (a question must not contain a line break) are enforced by the harness. Extra fields are allowed and ignored.",
+  "type": "object",
+  "required": [
+    "turns"
+  ],
+  "properties": {
+    "notes_after_each_turn": {
+      "type": "boolean",
+      "default": true
+    },
+    "turns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "question",
+          "answer"
+        ],
+        "properties": {
+          "question": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/text"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "answer": {
+            "type": "string"
+          }
+        }
+      },
+      "maxItems": 10
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Text: a string with at least one character that is not whitespace."
+    }
+  }
+}

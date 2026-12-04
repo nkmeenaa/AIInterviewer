@@ -1,0 +1,21 @@
+requests: 48
+skipped lines: 2
+
+status codes
+  200  25
+  304  4
+  401  3
+  404  14
+  500  2
+
+top paths
+  /api/items           9
+  /api/items/7         6
+  /favicon.ico         6
+  /static/app.js       6
+  /api/login           5
+
+response time (ms)
+  p50  210
+  p95  1043
+  max  2296

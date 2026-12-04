@@ -1,0 +1,44 @@
+{
+  "id": "candidate_05",
+  "resume": {
+    "pdf": "resume.pdf",
+    "text": "resume.txt"
+  },
+  "job_description": "job_description.md",
+  "repos": [
+    {
+      "name": "sprint-board",
+      "url": "https://gitforge.example/dvaghela-dev/sprint-board",
+      "bundle": "repos/sprint-board.bundle"
+    },
+    {
+      "name": "timetable-ics",
+      "url": "https://gitforge.example/dvaghela-dev/timetable-ics",
+      "bundle": "repos/timetable-ics.bundle"
+    }
+  ],
+  "build_results": [
+    {
+      "repo": "sprint-board",
+      "status": "success",
+      "environment": "Docker image node:22.12.0-bookworm-slim",
+      "build_command": "npm test",
+      "build_exit_code": 0,
+      "build_log": "build_results/sprint-board/build.log",
+      "run_command": "npm run smoke",
+      "run_exit_code": 0,
+      "run_output": "build_results/sprint-board/run_output.txt"
+    },
+    {
+      "repo": "timetable-ics",
+      "status": "success",
+      "environment": "Docker image node:22.12.0-bookworm-slim",
+      "build_command": "npm test",
+      "build_exit_code": 0,
+      "build_log": "build_results/timetable-ics/build.log",
+      "run_command": "node cli.js sample/timetable.csv --start 2026-08-03 --until 2026-11-27",
+      "run_exit_code": 0,
+      "run_output": "build_results/timetable-ics/run_output.txt"
+    }
+  ]
+}

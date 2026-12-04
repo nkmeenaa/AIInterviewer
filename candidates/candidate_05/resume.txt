@@ -1,0 +1,31 @@
+Dhruv Vaghela
+Bhavnagar, Gujarat | dhruv.vaghela@mailbox.example | gitforge.example/dvaghela-dev
+
+EDUCATION
+B.Tech in Computer Science and Engineering, Shetrunji Valley Institute of Technology, Bhavnagar
+2024 - 2028 (expected) | CGPA 7.6 / 10 after 4 semesters
+Class XII (Science), Malan Sagar Vidya Niketan, Bhavnagar, 2024 | 88.4%
+
+SKILLS
+Languages: JavaScript, HTML, CSS, Python (basic), SQL (basic)
+Backend: Node.js, REST API design, JSON, file based storage
+Frontend: DOM APIs, fetch, drag and drop, responsive layouts
+Tools: Git, npm, Node.js test runner, Linux command line
+
+PROJECTS
+SprintBoard - task board web app (Jan 2026 - Mar 2026)
+https://gitforge.example/dvaghela-dev/sprint-board
+- Designed and built a Kanban style task board from scratch over three months, with a Node.js REST API and a plain JavaScript front end, using no frameworks or libraries.
+- Designed the card ordering scheme myself, so that moving a card changes one record instead of renumbering the whole column.
+- Implemented drag and drop with optimistic updates that roll back when the server rejects a move.
+- Wrote 27 unit and API tests and a smoke script that walks through every endpoint.
+
+timetable-ics - class timetable to calendar file (Aug 2026)
+https://gitforge.example/dvaghela-dev/timetable-ics
+- Built a command line tool in Node.js that turns a CSV class timetable into an iCalendar file with weekly repeating events.
+- Found and fixed a bug with single digit hours after my own timetable failed to import, and added tests for it.
+- Made the output the same on every run so that a test can compare the whole sample calendar with a saved file.
+
+ACHIEVEMENTS
+- Second place, web track, intra-college coding week, March 2026.
+- Coordinator of the department web club, 2025 - 2026.

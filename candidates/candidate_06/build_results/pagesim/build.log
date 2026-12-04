@@ -1,0 +1,1 @@
+g++ -std=c++17 -Wall -Wextra -o pagesim src/main.cpp src/trace.cpp src/fifo.cpp src/lru.cpp src/clock.cpp src/opt.cpp

@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "start arguments",
+  "description": "The arguments of start, as the \"params\" object of the request. All paths are absolute. This schema describes structure only: types, required fields and allowed values. Rules that compare fields (one build result per repo; status is success exactly when build_exit_code is 0; the three run fields are all null when the build failed and all non-null when it succeeded) are enforced by the harness. Extra fields are allowed and ignored. Where an integer is required the harness also rejects a number written with a fraction, such as 3.0; JSON Schema cannot express that.",
+  "type": "object",
+  "required": [
+    "resume",
+    "repos",
+    "job_description",
+    "build_results",
+    "mode"
+  ],
+  "properties": {
+    "mode": {
+      "enum": [
+        "copilot",
+        "ai_only"
+      ]
+    },
+    "resume": {
+      "type": "object",
+      "required": [
+        "pdf_path",
+        "text_path"
+      ],
+      "properties": {
+        "pdf_path": {
+          "$ref": "#/$defs/text"
+        },
+        "text_path": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "repos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "url",
+          "path"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "#/$defs/text"
+          },
+          "url": {
+            "$ref": "#/$defs/text"
+          },
+          "path": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    },
+    "job_description": {
+      "type": "object",
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "build_results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "repo",
+          "status",
+          "environment",
+          "build_command",
+          "build_exit_code",
+          "build_log_path",
+          "run_command",
+          "run_exit_code",
+          "run_output_path"
+        ],
+        "properties": {
+          "repo": {
+            "$ref": "#/$defs/text"
+          },
+          "status": {
+            "enum": [
+              "success",
+              "failure"
+            ]
+          },
+          "environment": {
+            "$ref": "#/$defs/text"
+          },
+          "build_command": {
+            "$ref": "#/$defs/text"
+          },
+          "build_exit_code": {
+            "type": "integer"
+          },
+          "build_log_path": {
+            "$ref": "#/$defs/text"
+          },
+          "run_command": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/text"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "run_exit_code": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "run_output_path": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/text"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Text: a string with at least one character that is not whitespace."
+    }
+  }
+}

@@ -1,0 +1,179 @@
+
+> tlawng-raft@1.0.0 test
+> node --test
+
+TAP version 13
+# Subtest: rects that share area overlap
+ok 1 - rects that share area overlap
+  ---
+  duration_ms: 0.792118
+  ...
+# Subtest: rects that only touch on an edge do not overlap
+ok 2 - rects that only touch on an edge do not overlap
+  ---
+  duration_ms: 0.163843
+  ...
+# Subtest: rects apart on y do not overlap even if x matches
+ok 3 - rects apart on y do not overlap even if x matches
+  ---
+  duration_ms: 0.117925
+  ...
+# Subtest: circle with centre inside the rect hits
+ok 4 - circle with centre inside the rect hits
+  ---
+  duration_ms: 0.173394
+  ...
+# Subtest: circle next to the rect hits only when close enough
+ok 5 - circle next to the rect hits only when close enough
+  ---
+  duration_ms: 0.133591
+  ...
+# Subtest: circle near a corner uses the real distance, not the box
+ok 6 - circle near a corner uses the real distance, not the box
+  ---
+  duration_ms: 1.034578
+  ...
+# Subtest: same seed gives the same numbers
+ok 7 - same seed gives the same numbers
+  ---
+  duration_ms: 0.839235
+  ...
+# Subtest: different seeds give different numbers
+ok 8 - different seeds give different numbers
+  ---
+  duration_ms: 0.219259
+  ...
+# Subtest: next stays in [0, 1)
+ok 9 - next stays in [0, 1)
+  ---
+  duration_ms: 2.242939
+  ...
+# Subtest: range stays inside its limits
+ok 10 - range stays inside its limits
+  ---
+  duration_ms: 0.786261
+  ...
+# Subtest: int gives whole numbers and reaches both ends
+ok 11 - int gives whole numbers and reaches both ends
+  ---
+  duration_ms: 1.494375
+  ...
+# Subtest: the gap lane never has a rock in it
+ok 12 - the gap lane never has a rock in it
+  ---
+  duration_ms: 21.648237
+  ...
+# Subtest: the gap never jumps further than MAX_GAP_SHIFT lanes
+ok 13 - the gap never jumps further than MAX_GAP_SHIFT lanes
+  ---
+  duration_ms: 1.22228
+  ...
+# Subtest: rocks stay inside the river and rows have 1 to 3 rocks
+ok 14 - rocks stay inside the river and rows have 1 to 3 rocks
+  ---
+  duration_ms: 1.31132
+  ...
+# Subtest: a lantern is never placed on top of a rock lane
+ok 15 - a lantern is never placed on top of a rock lane
+  ---
+  duration_ms: 0.869169
+  ...
+# Subtest: no logs before LOGS_FROM, some logs after it
+ok 16 - no logs before LOGS_FROM, some logs after it
+  ---
+  duration_ms: 1.422997
+  ...
+# Subtest: a log row keeps the gap where it was and stays in the river
+ok 17 - a log row keeps the gap where it was and stays in the river
+  ---
+  duration_ms: 0.656214
+  ...
+# Subtest: best is 0 when nothing was saved
+ok 18 - best is 0 when nothing was saved
+  ---
+  duration_ms: 1.081845
+  ...
+# Subtest: a higher score replaces the best, a lower one does not
+ok 19 - a higher score replaces the best, a lower one does not
+  ---
+  duration_ms: 0.271739
+  ...
+# Subtest: rubbish in storage counts as 0
+ok 20 - rubbish in storage counts as 0
+  ---
+  duration_ms: 0.162888
+  ...
+# Subtest: a store that throws does not break anything
+ok 21 - a store that throws does not break anything
+  ---
+  duration_ms: 0.256082
+  ...
+# Subtest: raft moves left and right and stops at the banks
+ok 22 - raft moves left and right and stops at the banks
+  ---
+  duration_ms: 5.40779
+  ...
+# Subtest: hitting a rock costs one life, not all of them
+ok 23 - hitting a rock costs one life, not all of them
+  ---
+  duration_ms: 0.360065
+  ...
+# Subtest: the raft can be hit again when the safe time is over
+ok 24 - the raft can be hit again when the safe time is over
+  ---
+  duration_ms: 0.542925
+  ...
+# Subtest: losing the last life ends the run
+ok 25 - losing the last life ends the run
+  ---
+  duration_ms: 0.268696
+  ...
+# Subtest: picking up a lantern gives points but does not change the speed
+ok 26 - picking up a lantern gives points but does not change the speed
+  ---
+  duration_ms: 0.410445
+  ...
+# Subtest: the river gets faster with distance and stops at the limit
+ok 27 - the river gets faster with distance and stops at the limit
+  ---
+  duration_ms: 0.213764
+  ...
+# Subtest: every rock moves on every step, also when another rock leaves
+ok 28 - every rock moves on every step, also when another rock leaves
+  ---
+  duration_ms: 0.326771
+  ...
+# Subtest: a log drifts sideways and turns around at the bank
+ok 29 - a log drifts sideways and turns around at the bank
+  ---
+  duration_ms: 0.276382
+  ...
+# Subtest: same seed and same keys give the same river
+ok 30 - same seed and same keys give the same river
+  ---
+  duration_ms: 3.957336
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 107.264237
+
+> tlawng-raft@1.0.0 headless
+> node scripts/headless.js
+
+river  seconds  metres  lanterns  score  speed  lives  result
+    1    120.0    3190        16    160    280      2  still floating
+    2    120.0    3190        16    160    280      3  still floating
+    3    120.0    3190        25    250    280      3  still floating
+    4    120.0    3190        20    200    280      3  still floating
+    5    120.0    3190        18    180    280      3  still floating
+    6    120.0    3190        22    220    280      3  still floating
+    7    120.0    3190        20    200    280      2  still floating
+    8    120.0    3190        15    150    280      3  still floating
+
+8 of 8 rivers survived for 120 seconds
