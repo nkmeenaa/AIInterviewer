@@ -1,9 +1,10 @@
 import os
+import sys
 import json
+import traceback
 from llama_cpp import Llama
 import git_sleuth
 import codebase_parser
-
 
 class AIInterviewer:
     def __init__(self):
@@ -12,7 +13,11 @@ class AIInterviewer:
         self.repo_name = "unknown-repo"
         self.context_summary = ""
         self.current_question = ""
-        
+
+        # Memory tracking for the final report
+        self.interview_transcript = []
+        self.collected_evidence = []
+
         model_path = os.path.join("models", "mistral-7b-instruct-v0.2.Q4_K_M.gguf")
         self.llm = Llama(model_path=model_path, n_gpu_layers=-1, n_ctx=4096, verbose=False)
 
@@ -27,7 +32,8 @@ class AIInterviewer:
             
             git_stats = git_sleuth.analyze_git_history(repo_path)
             if "error" not in git_stats:
-                total_commits = git_stats.get("total_commit", 0)
+                # Fixed typo: total_commits
+                total_commits = git_stats.get("total_commits", 0)
                 authors = list(git_stats.get("authors", {}).keys())
                 git_summary = f"Found {total_commits} commits by {len(authors)} author(s): {', '.join(authors)}."
                 
@@ -107,6 +113,15 @@ class AIInterviewer:
                 "quote": candidate_answer.strip()
             })
 
+        # Save to memory for the final report
+        self.interview_transcript.append({
+            "turn": self.turn_count,
+            "question": self.current_question,
+            "answer": candidate_answer
+        })
+        if candidate_answer.strip():
+            self.collected_evidence.extend(evidence_list)
+
         return {
             "assessment": assessment,
             "follow_up": follow_up,
@@ -121,21 +136,35 @@ class AIInterviewer:
         }
 
     def report(self):
-        # A verdict of Author or Not Author, and a level of 1 to 4, need at least one evidence object. Inconclusive and a null level may have none.
+        transcript_text = "\n".join([f"Q: {t['question']}\nA: {t['answer']}" for t in self.interview_transcript])
+
+        prompt = f"""[INST] You are an expert evaluator.
+        Project Context: {self.context_summary}
+        Interview Transcript:
+        {transcript_text}
+
+        Did the candidate write this code based on their answers? Answer only 'Author', 'Not Author', or 'Inconclusive'. [/INST]"""
+
+        output = self.llm(prompt, max_tokens=10, temperature=0.1, echo=False)
+        raw_verdict = output['choices'][0]['text'].strip().replace('"', '')
+
+        valid_verdicts = ["Author", "Not Author", "Inconclusive"]
+        final_verdict = raw_verdict if raw_verdict in valid_verdicts else "Inconclusive"
+
         return {
-            "verdict": "Inconclusive",
-            "evidence": [],
-            "summary": "Completed AI interview loop.",
+            "verdict": final_verdict,
+            "evidence": self.collected_evidence,
+            "summary": f"LLM concluded the candidate is: {final_verdict}",
             "projects": [
                 {
                     "name": self.repo_name,
                     "repo": self.repo_name if self.repo_name != "unknown-repo" else None,
-                    "verdict": "Inconclusive",
-                    "evidence": []
+                    "verdict": final_verdict,
+                    "evidence": self.collected_evidence
                 }
             ],
             "skills": {
-                "ownership": {"level": None, "evidence": []},
+                "ownership": {"level": 2 if final_verdict == "Author" else None, "evidence": self.collected_evidence},
                 "understanding": {"level": None, "evidence": []},
                 "design_reasoning": {"level": None, "evidence": []}
             },
@@ -145,8 +174,6 @@ class AIInterviewer:
 
     def rank(self, job_description, reports):
         ranking_list = []
-        # Rank on evidence: verified ownership and the job fit levels count most. 
-        # A candidate whose report is Inconclusive is not treated as Not Author.
         for rep in reports:
             candidate_id = rep.get("candidate", "unknown")
             ranking_list.append({
@@ -157,10 +184,6 @@ class AIInterviewer:
 
 
 if __name__ == "__main__":
-    import sys
-    import json
-    import traceback
-
     system = AIInterviewer()
     
     # Read one JSON request per line from standard input
