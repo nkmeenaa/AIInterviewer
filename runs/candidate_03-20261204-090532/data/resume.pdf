@@ -1,0 +1,154 @@
+%PDF-1.3
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/Contents 8 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 7 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+5 0 obj
+<<
+/PageMode /UseNone /Pages 7 0 R /Type /Catalog
+>>
+endobj
+6 0 obj
+<<
+/Author () /CreationDate (D:20000101000000+00'00') /Creator () /Keywords () /ModDate (D:20000101000000+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject () /Title (Resume) /Trapped /False
+>>
+endobj
+7 0 obj
+<<
+/Count 1 /Kids [ 4 0 R ] /Type /Pages
+>>
+endobj
+8 0 obj
+<<
+/Length 4687
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+.6 w
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 54 765.8898 Tm (Vanlalruata Pachuau) Tj T* ET
+BT /F1 9.5 Tf 11.4 TL ET
+BT 1 0 0 1 54 746.8898 Tm (Lunglei, Mizoram | vanlalruata.pachuau@mailbox.example | https://gitforge.example/ruata-pachuau) Tj T* ET
+BT /F2 11 Tf 13.2 TL ET
+BT 1 0 0 1 54 721.8898 Tm (EDUCATION) Tj T* ET
+n 54 718.8898 m 541.2756 718.8898 l S
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 704.8898 Tm (B.Tech in Computer Science and Engineering, Tlangnuam Institute of Engineering and Technology, Aizawl) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 691.8898 Tm (2023 - 2027 \(expected\) | CGPA 7.9 / 10 after six semesters) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 678.8898 Tm (Higher Secondary \(Science\), Zotlang Hills Higher Secondary School, Lunglei, 2023 | 83%) Tj T* ET
+BT /F2 11 Tf 13.2 TL ET
+BT 1 0 0 1 54 653.8898 Tm (SKILLS) Tj T* ET
+n 54 650.8898 m 541.2756 650.8898 l S
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 636.8898 Tm (Languages: Python, SQL, C) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 623.8898 Tm (Backend: REST API design, HTTP, JSON, SQLite) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 610.8898 Tm (Tools: Git, Linux command line, unittest) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 597.8898 Tm (Coursework: Database Management Systems, Operating Systems, Computer Networks, Data Structures) Tj T* ET
+BT /F2 11 Tf 13.2 TL ET
+BT 1 0 0 1 54 572.8898 Tm (PROJECTS) Tj T* ET
+n 54 569.8898 m 541.2756 569.8898 l S
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 555.8898 Tm (Parcel Tracker - REST API for tracking parcels \(February 2026 - April 2026\)) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 542.8898 Tm (https://gitforge.example/ruata-pachuau/parcel-tracker) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 64 529.8898 Tm (- Built a REST API in Python for creating parcels and recording tracking events, using only the standard) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 70.11 516.8898 Tm (library \(http.server and sqlite3\), with no web framework.) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 64 503.8898 Tm (- Designed the SQLite schema with a foreign key and a composite index. The current status of a parcel is) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 70.11 490.8898 Tm (taken from its latest event with a subquery and is not stored as a column.) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 64 477.8898 Tm (- Added rules for which status can follow which, request validation, and JSON error replies with the codes) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 70.11 464.8898 Tm (400, 404, 405 and 409.) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 64 451.8898 Tm (- Wrote 68 unittest tests, including API tests that run against a live server on a free port. Found and fixed a) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 70.11 438.8898 Tm (bug where two events in the same second gave a wrong status.) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 420.8898 Tm (Roomsplit - command-line tool for splitting room expenses \(September 2025 - October 2025\)) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 407.8898 Tm (https://gitforge.example/ruata-pachuau/roomsplit) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 64 394.8898 Tm (- Command-line tool in Python \(argparse, standard library only\) that records shared expenses in a JSON) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 70.11 381.8898 Tm (file and works out who owes whom.) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 64 368.8898 Tm (- Stores every amount as an integer number of paise. When a bill does not divide evenly, the extra paise go) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 70.11 355.8898 Tm (to a different roommate each time.) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 64 342.8898 Tm (- The settle command pairs the people who owe with the people who are owed in name order, so the list of) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 70.11 329.8898 Tm (payments stays the same from week to week. Covered by 26 unit tests, some with random data.) Tj T* ET
+BT /F2 11 Tf 13.2 TL ET
+BT 1 0 0 1 54 304.8898 Tm (EXPERIENCE) Tj T* ET
+n 54 301.8898 m 541.2756 301.8898 l S
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 287.8898 Tm (Student volunteer, Programming Lab, Tlangnuam Institute of Engineering and Technology \(August 2025 -) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 54 274.8898 Tm (November 2025\)) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 64 261.8898 Tm (- Helped first-year students find and fix errors in their C programs during weekly lab hours.) Tj T* ET
+BT /F2 11 Tf 13.2 TL ET
+BT 1 0 0 1 54 236.8898 Tm (ACHIEVEMENTS) Tj T* ET
+n 54 233.8898 m 541.2756 233.8898 l S
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 64 219.8898 Tm (- Third place in the institute coding contest, 2025.) Tj T* ET
+ 
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000061 00000 n 
+0000000102 00000 n 
+0000000209 00000 n 
+0000000321 00000 n 
+0000000524 00000 n 
+0000000592 00000 n 
+0000000822 00000 n 
+0000000881 00000 n 
+trailer
+<<
+/ID 
+[<da2d7d27b4e659a5ef41ccb8a3650288><da2d7d27b4e659a5ef41ccb8a3650288>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 6 0 R
+/Root 5 0 R
+/Size 9
+>>
+startxref
+5619
+%%EOF

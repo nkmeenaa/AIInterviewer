@@ -1,4 +1,5 @@
 import git_sleuth
+import codebase_parser
 
 class AIInterviewer:
     def __init__(self):
@@ -10,6 +11,8 @@ class AIInterviewer:
         self.mode = mode
 
         git_summary = "No Repository Found";
+        ast_summary = "No Python code parsed."
+
 
         if repos:
             self.repo_name = repos[0]["name"]
@@ -22,9 +25,16 @@ class AIInterviewer:
                 git_summary = f"Total commits: {total_commits} commited by {len(authors)} author(s) : {', '.join(authors)}"
             else:
                 git_summary = f"Could not read Git HIstory for '{self.repo_name}"
+
+            extracted_logic = codebase_parser.extract_python_logic(repo_path)
+            if extracted_logic:
+                total_files = len(extracted_logic)
+                total_blocks = sum(len(blocks) for blocks in extracted_logic.values())
+                ast_summary = f"Parsed {total_blocks} functions/classes across {total_files} Python files."
+
             
         return {
-            "summary": f"Candidate claims full-stack experience. Git analysis: {git_summary}",
+            "summary": f"Git analysis: {git_summary} Code analysis: {ast_summary}",
             "projects": [
                 {
                     "name": self.repo_name,
@@ -37,7 +47,8 @@ class AIInterviewer:
                 }
             ],
             "plan": [
-                {"area": "ownership", "focus": f"Investigating repository authorship. {git_summary}"},
+                {"area": "ownership", "focus": f"Investigate repository authorship. {git_summary}"},
+                {"area": "design_reasoning", "focus": f"Discuss code structure. {ast_summary}"}
             ]
         }
 

@@ -1,0 +1,37 @@
+{
+  "verdict": "Inconclusive",
+  "evidence": [],
+  "summary": "Not enough evidence to confirm ownership.",
+  "projects": [
+    {
+      "name": "parcel-tracker",
+      "repo": "parcel-tracker",
+      "verdict": "Inconclusive",
+      "evidence": []
+    }
+  ],
+  "skills": {
+    "ownership": {
+      "level": null,
+      "evidence": []
+    },
+    "understanding": {
+      "level": null,
+      "evidence": []
+    },
+    "design_reasoning": {
+      "level": null,
+      "evidence": []
+    }
+  },
+  "job_fit": [],
+  "heuristics": [
+    {
+      "name": "Ownership Confidence",
+      "raw_value": 0.4,
+      "threshold": 0.8,
+      "verdict": "Fail",
+      "source": "LLM scoring"
+    }
+  ]
+}

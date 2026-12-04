@@ -1,0 +1,30 @@
+parcel-tracker demo (temporary database, server on a free local port)
+1. create three parcels
+   PT8Y6HT2GKU  Aizawl   -> Lunglei   1200 g  created
+   PTJZ3VT3C3H  Champhai -> Kolasib    450 g  created
+   PTHUTTG4T7W  Serchhip -> Aizawl    7300 g  created
+2. move them along
+   PT8Y6HT2GKU: picked_up @ Aizawl, in_transit @ Serchhip, out_for_delivery @ Lunglei, delivered @ Lunglei
+   PTJZ3VT3C3H: picked_up @ Champhai, in_transit @ Aizawl
+   PTHUTTG4T7W: (not picked up yet)
+3. list by status
+   created           1
+   picked_up         0
+   in_transit        1
+   out_for_delivery  0
+   delivered         1
+   returned          0
+   page with limit=2 offset=2: 1 of 3 parcels
+4. things the api refuses
+   event after delivered    -> 409 a parcel that is delivered cannot become in_transit
+   delivered before pickup  -> 409 a parcel that is created cannot become delivered
+   weight_grams = -5        -> 400 weight_grams must be between 1 and 50000
+   mistyped tracking code   -> 404 parcel not found
+   DELETE /parcels          -> 405 method not allowed
+5. history of PT8Y6HT2GKU
+   created           Aizawl
+   picked_up         Aizawl
+   in_transit        Serchhip
+   out_for_delivery  Lunglei
+   delivered         Lunglei
+demo finished: 22 requests, every reply as expected

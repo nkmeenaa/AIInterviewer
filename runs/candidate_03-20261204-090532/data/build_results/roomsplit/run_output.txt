@@ -1,0 +1,21 @@
+room: Kima, Ruata, Sanga, Zuala
+
+expenses
+ 1. Ruata         240.00  maggi and eggs
+ 2. Zuala         599.00  wifi recharge
+ 3. Kima          185.50  kettle repair
+ 4. Zuala          50.00  auto to college  (only Kima, Zuala)
+ 5. Ruata         310.00  birthday cake for Sanga  (only Kima, Ruata, Zuala)
+ 6. Sanga         120.75  bucket and mugs
+total: 1505.25
+
+balances
+Kima       owes         229.13
+Ruata      gets back    160.35
+Sanga      owes         165.57
+Zuala      gets back    234.35
+
+to settle up
+Kima pays Ruata 160.35
+Kima pays Zuala 68.78
+Sanga pays Zuala 165.57

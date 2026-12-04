@@ -1,0 +1,34 @@
+Vanlalruata Pachuau
+Lunglei, Mizoram | vanlalruata.pachuau@mailbox.example | https://gitforge.example/ruata-pachuau
+
+EDUCATION
+B.Tech in Computer Science and Engineering, Tlangnuam Institute of Engineering and Technology, Aizawl
+2023 - 2027 (expected) | CGPA 7.9 / 10 after six semesters
+Higher Secondary (Science), Zotlang Hills Higher Secondary School, Lunglei, 2023 | 83%
+
+SKILLS
+Languages: Python, SQL, C
+Backend: REST API design, HTTP, JSON, SQLite
+Tools: Git, Linux command line, unittest
+Coursework: Database Management Systems, Operating Systems, Computer Networks, Data Structures
+
+PROJECTS
+Parcel Tracker - REST API for tracking parcels (February 2026 - April 2026)
+https://gitforge.example/ruata-pachuau/parcel-tracker
+- Built a REST API in Python for creating parcels and recording tracking events, using only the standard library (http.server and sqlite3), with no web framework.
+- Designed the SQLite schema with a foreign key and a composite index. The current status of a parcel is taken from its latest event with a subquery and is not stored as a column.
+- Added rules for which status can follow which, request validation, and JSON error replies with the codes 400, 404, 405 and 409.
+- Wrote 68 unittest tests, including API tests that run against a live server on a free port. Found and fixed a bug where two events in the same second gave a wrong status.
+
+Roomsplit - command-line tool for splitting room expenses (September 2025 - October 2025)
+https://gitforge.example/ruata-pachuau/roomsplit
+- Command-line tool in Python (argparse, standard library only) that records shared expenses in a JSON file and works out who owes whom.
+- Stores every amount as an integer number of paise. When a bill does not divide evenly, the extra paise go to a different roommate each time.
+- The settle command pairs the people who owe with the people who are owed in name order, so the list of payments stays the same from week to week. Covered by 26 unit tests, some with random data.
+
+EXPERIENCE
+Student volunteer, Programming Lab, Tlangnuam Institute of Engineering and Technology (August 2025 - November 2025)
+- Helped first-year students find and fix errors in their C programs during weekly lab hours.
+
+ACHIEVEMENTS
+- Third place in the institute coding contest, 2025.
