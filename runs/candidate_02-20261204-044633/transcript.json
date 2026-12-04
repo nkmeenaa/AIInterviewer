@@ -1,0 +1,66 @@
+{
+  "candidate": "candidate_02",
+  "mode": "class",
+  "interview_mode": "copilot",
+  "lenient": false,
+  "failure": {
+    "kind": "system",
+    "method": "start",
+    "message": "start raised AttributeError: 'Commit' object has no attribute 'commited_date'"
+  },
+  "calls": [
+    {
+      "method": "start",
+      "params": {
+        "resume": {
+          "pdf_path": "/Users/nitin5117/Desktop/Projects.nosync/starter-kit/runs/candidate_02-20261204-044633/data/resume.pdf",
+          "text_path": "/Users/nitin5117/Desktop/Projects.nosync/starter-kit/runs/candidate_02-20261204-044633/data/resume.txt"
+        },
+        "repos": [
+          {
+            "name": "campus-eats",
+            "url": "https://gitforge.example/rimjhim-hz/campus-eats",
+            "path": "/Users/nitin5117/Desktop/Projects.nosync/starter-kit/runs/candidate_02-20261204-044633/data/repos/campus-eats"
+          },
+          {
+            "name": "splitkar",
+            "url": "https://gitforge.example/rimjhim-hz/splitkar",
+            "path": "/Users/nitin5117/Desktop/Projects.nosync/starter-kit/runs/candidate_02-20261204-044633/data/repos/splitkar"
+          }
+        ],
+        "job_description": {
+          "path": "/Users/nitin5117/Desktop/Projects.nosync/starter-kit/runs/candidate_02-20261204-044633/data/job_description.md"
+        },
+        "build_results": [
+          {
+            "repo": "campus-eats",
+            "status": "success",
+            "environment": "Docker image eclipse-temurin:17.0.13_11-jdk-jammy",
+            "build_command": "sh build.sh",
+            "build_exit_code": 0,
+            "build_log_path": "/Users/nitin5117/Desktop/Projects.nosync/starter-kit/runs/candidate_02-20261204-044633/data/build_results/campus-eats/build.log",
+            "run_command": "java -cp out campuseats.TestRunner",
+            "run_exit_code": 0,
+            "run_output_path": "/Users/nitin5117/Desktop/Projects.nosync/starter-kit/runs/candidate_02-20261204-044633/data/build_results/campus-eats/run_output.txt"
+          },
+          {
+            "repo": "splitkar",
+            "status": "success",
+            "environment": "Docker image eclipse-temurin:17.0.13_11-jdk-jammy",
+            "build_command": "sh build.sh",
+            "build_exit_code": 0,
+            "build_log_path": "/Users/nitin5117/Desktop/Projects.nosync/starter-kit/runs/candidate_02-20261204-044633/data/build_results/splitkar/build.log",
+            "run_command": "java -cp out splitkar.LedgerTest && java -cp out splitkar.Main sample/goa_trip.csv",
+            "run_exit_code": 0,
+            "run_output_path": "/Users/nitin5117/Desktop/Projects.nosync/starter-kit/runs/candidate_02-20261204-044633/data/build_results/splitkar/run_output.txt"
+          }
+        ],
+        "mode": "copilot"
+      },
+      "result": null,
+      "error": "start raised AttributeError: 'Commit' object has no attribute 'commited_date'",
+      "seconds": 0.104669
+    }
+  ],
+  "run_warnings": []
+}

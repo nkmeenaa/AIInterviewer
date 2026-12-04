@@ -1,0 +1,15 @@
+{
+  "start_seconds": 0.115796,
+  "methods": {
+    "start": {
+      "count": 1,
+      "mean_seconds": 0.115796,
+      "max_seconds": 0.115796
+    }
+  },
+  "limits": {
+    "start_seconds": 600,
+    "other_seconds": 20
+  },
+  "violations": []
+}

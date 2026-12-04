@@ -1,0 +1,26 @@
+ok    equal split: payer is owed 200
+ok    equal split: others owe 100
+ok    shared_by: A
+ok    shared_by: B
+ok    shared_by: C
+ok    never paid: D is in the balances
+ok    settle: at most n-1 payments
+ok    settle: A gets 250
+ok    settle: B gets 50
+ok    nothing to settle
+ok    balances add up to zero
+ok    leftover: A pays the extra paisa
+ok    leftover: B pays the normal share
+ok    leftover: C
+ok    leftover: balances add up to zero
+ok    leftover: C gets back everything
+all ledger checks ok
+Balances
+  Ankita  1301.66
+  Jintu  -163.33
+  Mrinal  -1240.00
+  Parag  101.67
+Settle up
+  Mrinal pays Ankita 1240.00
+  Jintu pays Parag 101.67
+  Jintu pays Ankita 61.66

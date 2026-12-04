@@ -1,0 +1,30 @@
+Rimjhim Hazarika
+rimjhim.hazarika@mailbox.example | Nagaon, Assam | https://gitforge.example/rimjhim-hz
+
+EDUCATION
+B.Tech in Computer Science and Engineering, Kopili Institute of Engineering and Technology, Nagaon
+2023 - 2027 (expected) | CGPA 8.7 / 10 (up to semester 6)
+Higher Secondary (Science), Sonapahar Vidyapith Higher Secondary School, Golaghat | 2023 | 91%
+
+SKILLS
+Languages: Java, Python, C, SQL (basics)
+Concepts: object-oriented design, data structures, REST APIs, unit testing
+Tools: Git, Linux command line, IntelliJ IDEA, curl
+
+PROJECTS
+Campus Eats - canteen food ordering backend (Java) | Feb 2026 - Mar 2026
+https://gitforge.example/rimjhim-hz/campus-eats
+- Built the complete backend of a canteen ordering system in plain Java with no external libraries: menu, orders, wallet payments, notifications and a REST API.
+- Designed the order lifecycle (placed, paid, preparing, ready, collected) and implemented the wallet payment and refund logic, with all money handled as integer paise.
+- Implemented menu search with veg, price and category filters and ranked results, and a notification inbox with unread counts.
+- Wrote 52 unit tests on a custom test runner, because external jars such as JUnit were not allowed.
+
+Splitkar - trip expense splitter (Java, command line) | Jun 2026
+https://gitforge.example/rimjhim-hz/splitkar
+- Command-line tool that reads a CSV of shared expenses and prints each person's balance and the payments that settle the group.
+- Greedy settlement that needs at most n-1 payments for n people, with amounts kept as integer paise so that balances always add up to zero.
+- Supports expenses shared by only some of the group, with tests for the split and rounding cases.
+
+ACHIEVEMENTS
+- Finalist (top 8 of 60 teams), intra-college coding contest "CodeKopili", 2025.
+- Student volunteer for the first-year Java lab, July - October 2026.

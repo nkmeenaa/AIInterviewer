@@ -1,0 +1,20 @@
+{
+  "summary": "Candidate claims full-stack experience. Git analysis: Total commits: 34 commited by 4 author(s) : Sharvari Kulkarni, Thenmozhi Selvam, Imtiaz Laskar, Rimjhim Hazarika",
+  "projects": [
+    {
+      "name": "campus-eats",
+      "repo": "campus-eats",
+      "overview": "A basic web application.",
+      "relevance": "Matches the requirement for HTTP APIs.",
+      "build_status": "success",
+      "claims": [],
+      "statements": []
+    }
+  ],
+  "plan": [
+    {
+      "area": "ownership",
+      "focus": "Investigating repository authorship. Total commits: 34 commited by 4 author(s) : Sharvari Kulkarni, Thenmozhi Selvam, Imtiaz Laskar, Rimjhim Hazarika"
+    }
+  ]
+}

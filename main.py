@@ -1,3 +1,5 @@
+import git_sleuth
+
 class AIInterviewer:
     def __init__(self):
         self.mode = "copilot"
@@ -6,11 +8,23 @@ class AIInterviewer:
 
     def start(self, resume, repos, job_description, build_results, mode):
         self.mode = mode
+
+        git_summary = "No Repository Found";
+
         if repos:
             self.repo_name = repos[0]["name"]
+            repo_path = repos[0]["path"]
+            git_stats = git_sleuth.analyze_git_history(repo_path)
+
+            if "error" not in git_stats:
+                total_commits = git_stats.get("total_commit", 0)
+                authors = list(git_stats.get("authors", {}).keys())
+                git_summary = f"Total commits: {total_commits} commited by {len(authors)} author(s) : {', '.join(authors)}"
+            else:
+                git_summary = f"Could not read Git HIstory for '{self.repo_name}"
             
         return {
-            "summary": "Candidate claims full-stack experience. We will verify project ownership.",
+            "summary": f"Candidate claims full-stack experience. Git analysis: {git_summary}",
             "projects": [
                 {
                     "name": self.repo_name,
@@ -23,7 +37,7 @@ class AIInterviewer:
                 }
             ],
             "plan": [
-                {"area": "ownership", "focus": "Verify commit history for the main application logic."}
+                {"area": "ownership", "focus": f"Investigating repository authorship. {git_summary}"},
             ]
         }
 
