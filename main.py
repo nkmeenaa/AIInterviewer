@@ -141,7 +141,11 @@ class AIInterviewer:
         self.current_question = ""
         self.interview_transcript = []
         self.collected_evidence = []
+        
         self.pending_follow_up = None
+        self.main_question_count = 0 
+        self.last_area = "ownership"
+        self.last_project = None
 
         model_path = os.path.join("models", "mistral-7b-instruct-v0.2.Q4_K_M.gguf")
         self.llm = Llama(
@@ -288,21 +292,30 @@ class AIInterviewer:
             }
 
         areas = ["ownership", "understanding", "design_reasoning", "job_fit"]
-        area = areas[(next_turn - 1) % len(areas)]
-        project = (
-            self.projects[(next_turn - 1) % len(self.projects)]
-            if self.projects
-            else None
-        )
         
-        #If we have a follow-up from the last turn, ask it immediately!
+        # If we have a follow-up from the last turn, ask it immediately and don't advance the rotation!
         if self.pending_follow_up:
             generated_question = self.pending_follow_up
-            self.pending_follow_up = None  # Clear it after using it
-            reason_text = "Follow-up question based on the candidate's previous answer."
+            self.pending_follow_up = None  
+            reason_text = f"Follow-up question to probe deeper into {self.last_area}."
+            area = self.last_area
+            project = self.last_project
         else:
-            # Otherwise, generate a brand new question
+            # Generate a brand new question and advance the rotation
+            self.main_question_count += 1
+            area = areas[(self.main_question_count - 1) % len(areas)]
+            project = (
+                self.projects[(self.main_question_count - 1) % len(self.projects)]
+                if self.projects
+                else None
+            )
+            
+            # Save these so any follow-ups stay on the right topic
+            self.last_area = area
+            self.last_project = project
+
             proj_context = project["summary"] if project else self.context_summary
+            
             # Feed past questions to the LLM so it doesn't repeat itself
             asked_qs = "\n".join([f"- {t['question']}" for t in self.interview_transcript])
             history_prompt = f"Questions already asked (DO NOT REPEAT):\n{asked_qs}\n" if asked_qs else ""
@@ -342,7 +355,9 @@ class AIInterviewer:
             f"[INST] Evaluate this interview answer.\n"
             f"Question: {self.current_question}\n"
             f"Answer: {candidate_answer}\n"
-            f"Return valid JSON with keys 'assessment' (1 sentence) and 'follow_up' (1 sentence or null). [/INST]"
+            f"Return valid JSON with keys 'assessment' (1 sentence) and 'follow_up' (1 sentence or null). "
+            f"Only provide a follow_up if the candidate's answer was incomplete or suspicious. "
+            f"Otherwise, set follow_up to null. [/INST]"
         )
 
         output = self.llm(prompt, max_tokens=110, temperature=0.0, echo=False)
@@ -355,16 +370,17 @@ class AIInterviewer:
                 str(eval_data.get("assessment") or "Answer recorded.")
             )
             raw_fu = eval_data.get("follow_up")
-            follow_up = clean_single_line(str(raw_fu)) if raw_fu else None
+            
+            if raw_fu and str(raw_fu).strip().lower() != "null":
+                follow_up = clean_single_line(str(raw_fu))
+            else:
+                follow_up = None
         except (json.JSONDecodeError, TypeError):
             assessment = "Candidate answer recorded for technical review."
-            follow_up = "Can you provide specific implementation details or file references?"
+            follow_up = None
 
         # Save the follow-up so suggest() can use it on the next turn!
-        if follow_up and follow_up.lower() != "null":
-            self.pending_follow_up = follow_up
-        else:
-            self.pending_follow_up = None
+        self.pending_follow_up = follow_up
 
         evidence_list = []
         if candidate_answer.strip():
@@ -508,9 +524,6 @@ class AIInterviewer:
         }
 
     def rank(self, job_description, reports):
-        # UPGRADE 3: Evidence-based Ranking System
-        # Ranks strictly on "verdict == Author" first, then breaks ties using total skill points
-        
         scored_reports = []
         for entry in reports:
             rep_data = entry.get("report", {})
