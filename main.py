@@ -354,32 +354,53 @@ class AIInterviewer:
         prompt = (
             f"[INST] Evaluate this interview answer.\n"
             f"Question: {self.current_question}\n"
-            f"Answer: {candidate_answer}\n"
-            f"Return valid JSON with keys 'assessment' (1 sentence) and 'follow_up' (1 sentence or null). "
-            f"Only provide a follow_up if the candidate's answer was incomplete or suspicious. "
-            f"Otherwise, set follow_up to null. [/INST]"
+            f"Answer: {candidate_answer}\n\n"
+            f"Return ONLY a valid JSON object matching exactly this schema:\n"
+            f"{{\n"
+            f"  \"assessment\": \"One sentence evaluating the technical depth of the answer.\",\n"
+            f"  \"follow_up\": \"A specific follow-up question, or null if no follow-up is needed.\"\n"
+            f"}}\n"
+            f"Rules:\n"
+            f"- If the answer is evasive, blank, or admits copying, 'follow_up' MUST be a question.\n"
+            f"- Do NOT write the follow-up question inside the assessment string.\n"
+            f"[/INST]"
         )
 
-        output = self.llm(prompt, max_tokens=110, temperature=0.0, echo=False)
+        output = self.llm(prompt, max_tokens=150, temperature=0.0, echo=False)
         response_text = output["choices"][0]["text"].strip()
 
         try:
             clean_text = response_text.replace("```json", "").replace("```", "").strip()
+            # Strip out conversational filler before and after the JSON
+            start = clean_text.find('{')
+            end = clean_text.rfind('}') + 1
+            if start != -1 and end != 0:
+                clean_text = clean_text[start:end]
+                
             eval_data = json.loads(clean_text)
-            assessment = clean_single_line(
-                str(eval_data.get("assessment") or "Answer recorded.")
-            )
+            
+            raw_assessment = str(eval_data.get("assessment") or "Answer recorded.")
             raw_fu = eval_data.get("follow_up")
             
-            if raw_fu and str(raw_fu).strip().lower() != "null":
+            # DEFENSIVE FALLBACK: If Mistral glues the follow-up inside the assessment, rescue it!
+            if "Follow-up:" in raw_assessment:
+                parts = raw_assessment.split("Follow-up:")
+                raw_assessment = parts[0].strip()
+                if not raw_fu or str(raw_fu).strip().lower() in ["null", "none", ""]:
+                    raw_fu = parts[1].strip()
+
+            assessment = clean_single_line(raw_assessment)
+            
+            if raw_fu and str(raw_fu).strip().lower() not in ["null", "none", "", "false"]:
                 follow_up = clean_single_line(str(raw_fu))
             else:
                 follow_up = None
-        except (json.JSONDecodeError, TypeError):
+                
+        except Exception:
             assessment = "Candidate answer recorded for technical review."
             follow_up = None
 
-        # Save the follow-up so suggest() can use it on the next turn!
+        # Save the follow-up so suggest() can use it on the next turn
         self.pending_follow_up = follow_up
 
         evidence_list = []
@@ -435,13 +456,16 @@ class AIInterviewer:
             [f"Q: {t['question']}\nA: {t['answer']}" for t in self.interview_transcript]
         )
     
-        # Dynamic LLM Skill Grading (1 to 4)
         prompt = (
             f"[INST] Evaluate this candidate's technical interview.\n"
             f"Context: {self.context_summary}\n"
             f"Transcript:\n{transcript_text}\n\n"
             f"Provide a JSON response matching exactly this schema:\n"
-            f"{{\"verdict\": \"Author\" or \"Not Author\" or \"Inconclusive\", \"ownership\": integer 1-4 or null, \"understanding\": integer 1-4 or null, \"design_reasoning\": integer 1-4 or null}}\n"
+            f"{{\"verdict\": \"Author\" or \"Not Author\" or \"Inconclusive\", \"ownership\": integer 1-4 or null, \"understanding\": integer 1-4 or null, \"design_reasoning\": integer 1-4 or null}}\n\n"
+            f"CRITICAL RULES FOR VERDICT:\n"
+            f"- If the candidate provides specific architectural details or correctly identifies false premises in your questions, you MUST output \"Author\".\n"
+            f"- If the candidate is evasive, admits they copied it, or says they don't know, you MUST output \"Not Author\".\n"
+            f"- Only use \"Inconclusive\" if the transcript is entirely blank.\n\n"
             f"Skill scale: 1 (knows what it does), 2 (knows how it works), 3 (knows why trade-offs were made), 4 (can adapt to new constraints).\n"
             f"Only return the raw JSON object. [/INST]"
         )
@@ -449,13 +473,11 @@ class AIInterviewer:
         output = self.llm(prompt, max_tokens=150, temperature=0.0, echo=False)
         response_text = output["choices"][0]["text"].strip()
         
-        # Safe JSON parsing with fallback
         final_verdict = "Inconclusive"
         scores = {"ownership": None, "understanding": None, "design_reasoning": None}
         
         try:
             clean_text = response_text.replace("```json", "").replace("```", "").strip()
-            # Find the first { and last } to strip out conversational filler
             start_idx = clean_text.find('{')
             end_idx = clean_text.rfind('}') + 1
             if start_idx != -1 and end_idx != 0:
@@ -470,13 +492,12 @@ class AIInterviewer:
                     if isinstance(val, int) and 1 <= val <= 4:
                         scores[skill] = val
         except (json.JSONDecodeError, TypeError):
-            pass # Fallback to Inconclusive / None if the LLM hallucinated the format
+            pass 
 
         all_evidence = list(self.collected_evidence)
         for p in self.projects:
             all_evidence.extend(p["evidence"])
 
-        # The harness requires at least one evidence object for Author/Not Author verdicts
         if final_verdict != "Inconclusive" and not all_evidence:
             final_verdict = "Inconclusive"
             scores = {"ownership": None, "understanding": None, "design_reasoning": None}
@@ -523,7 +544,13 @@ class AIInterviewer:
             ],
         }
 
+
     def rank(self, job_description, reports):
+        # 1. Read and parse the shared job description
+        job_lines = read_text(job_description["path"]).split("\n")
+        requirements = requirement_lines(job_lines)
+        job_req_text = "\n".join(requirements) if requirements else "No specific requirements found."
+
         scored_reports = []
         for entry in reports:
             rep_data = entry.get("report", {})
@@ -532,34 +559,69 @@ class AIInterviewer:
             # Primary sort key: Author = 0, Inconclusive = 1, Not Author = 2
             verdict_score = 0 if verdict == "Author" else (1 if verdict == "Inconclusive" else 2)
             
-            # Secondary sort key: Sum of skill levels (higher is better, so negate for sorting)
+            # Secondary sort key: Sum of skill levels
             skills = rep_data.get("skills", {})
             total_skill_points = 0
             for skill_data in skills.values():
                 lvl = skill_data.get("level")
                 if isinstance(lvl, int):
                     total_skill_points += lvl
+
+            # Dynamic LLM Job Fit Evaluation based on the Job Description
+            prompt = (
+                f"[INST] Evaluate how well this candidate fits the job requirements based on their interview summary.\n"
+                f"Job Requirements:\n{job_req_text}\n\n"
+                f"Candidate Summary:\n{rep_data.get('summary', '')}\n"
+                f"Verdict: {verdict}\n\n"
+                f"Return ONLY a valid JSON object matching exactly this schema:\n"
+                f"{{\"job_fit_score\": integer between 1 and 5}}\n"
+                f"[/INST]"
+            )
+            
+            output = self.llm(prompt, max_tokens=50, temperature=0.0, echo=False)
+            response_text = output["choices"][0]["text"].strip()
+            
+            job_fit_score = 1
+            try:
+                clean_text = response_text.replace("```json", "").replace("```", "").strip()
+                start = clean_text.find('{')
+                end = clean_text.rfind('}') + 1
+                if start != -1 and end != 0:
+                    eval_data = json.loads(clean_text[start:end])
+                    job_fit_score = int(eval_data.get("job_fit_score", 1))
+            except Exception:
+                pass
                     
             scored_reports.append({
                 "candidate": entry.get("candidate", "unknown"),
                 "verdict": verdict,
                 "verdict_score": verdict_score,
-                "skill_points": total_skill_points
+                "skill_points": total_skill_points,
+                "job_fit": job_fit_score
             })
 
-        # Sort: lowest verdict_score first, then highest skill_points
-        sorted_reports = sorted(scored_reports, key=lambda x: (x["verdict_score"], -x["skill_points"]))
+        # Sort Order: 
+        # 1. Best Verdict (Author first)
+        # 2. Highest Job Fit Score (from the LLM reading the job_description.md)
+        # 3. Highest Skill Points
+        # 4. Alphabetical by candidate ID (Deterministic tie-breaker)
+        sorted_reports = sorted(
+            scored_reports, 
+            key=lambda x: (x["verdict_score"], -x["job_fit"], -x["skill_points"], x["candidate"])
+        )
         
         ranking_list = []
         for s_rep in sorted_reports:
             ranking_list.append(
                 {
                     "candidate": s_rep["candidate"],
-                    "reason": f"Verdict: {s_rep['verdict']} with a combined skill score of {s_rep['skill_points']} points.",
+                    "reason": f"Verdict: {s_rep['verdict']} | Job Fit: {s_rep['job_fit']}/5 | Skills: {s_rep['skill_points']} pts.",
                 }
             )
             
         return {"ranking": ranking_list}
+
+
 
 
 METHODS = ("start", "suggest", "asked", "record", "notes", "report", "rank")
