@@ -131,7 +131,6 @@ def find_in_resume(resume_lines, repo):
 def clean_single_line(text):
     return re.sub(r"\s+", " ", text).strip().strip('"')
 
-
 class AIInterviewer:
     def __init__(self):
         self.mode = "copilot"
