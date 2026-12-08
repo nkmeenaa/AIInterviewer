@@ -187,9 +187,10 @@ class AIInterviewer:
             statements = [
                 {
                     "text": f"Branch main has {commits} commit(s); latest is {head[:10]}.",
-                    "evidence": [commit_ev],
+                    "evidence": [commit_ev], #HEre now only Number of commits and latest commit hash is being added as evidence
                 }
             ]
+           
 
             code_loc = first_lines(repo_path, paths)
             if code_loc is not None:
@@ -216,6 +217,7 @@ class AIInterviewer:
                     {
                         "text": f"Build command `{build['build_command']}` exited with {build['build_exit_code']} ({build['status']}).",
                         "evidence": [build_ev],
+    
                     }
                 )
 
@@ -247,21 +249,87 @@ class AIInterviewer:
                 }
             )
 
+#...........................................
+# For each project, we generate a relevance statement using the LLM to explain how the project relates to the job requirements. If no requirements are provided, we default to a general statement. We also summarize the claims made in the resume for that project.
+            job_req_text = " ".join(self.requirements) if self.requirements else "General software engineering role."
+            claims_text = " ".join(claims) if claims else "Code repository."
+            
+            rel_prompt = (
+                f"[INST] Write exactly one short, plain-text sentence explaining how the project '{name}' "
+                f"is relevant to these job requirements: {job_req_text}\n"
+                f"Project details: {claims_text}\n\n"
+                f"Output ONLY the sentence. No quotes, no markdown, no line breaks. [/INST]"
+            )
+            rel_output = self.llm(rel_prompt, max_tokens=40, temperature=0.0, echo=False)
+            relevance_text = clean_single_line(rel_output["choices"][0]["text"])
+            if not relevance_text:
+                relevance_text = "Evaluated against job requirements during technical interview."
+
+# Dynamically evaluate claims made in the resume against the repository metadata using the LLM. Each claim is classified as 'verified', 'contradicted', or 'unverifiable' based on the evidence available.
+                        # --- Extract real codebase context for the LLM ---
+            readme_text = "No README found."
+            for p in paths:
+                if "readme" in p.lower():
+                    try:
+                        raw_readme = git(repo_path, "cat-file", "blob", "main:" + p)
+                        readme_text = raw_readme.decode("utf-8", "ignore")[:1500] 
+                        break
+                    except Exception:
+                        pass
+            
+            logic_summary = "No parsed logic."
+            if extracted_logic:
+                logic_summary = ", ".join(list(extracted_logic.keys())[:10])
+           
+            claim_objects = []
+            for line in claims:
+                claim_text = bullet_text(line)
+                if not claim_text:
+                    continue
+
+                claim_prompt = (
+                    f"[INST] Evaluate this resume claim based on the actual repository contents.\n"
+                    f"Claim: {claim_text}\n\n"
+                    f"Repository README (Excerpt):\n{readme_text}\n\n"
+                    f"Parsed Code Files/Modules: {logic_summary}\n\n"
+                    f"Does this repository context clearly prove this claim is 'verified', prove it is 'contradicted', "
+                    f"or is it still 'unverifiable' (e.g., missing specific proof)?\n"
+                    f"Output ONLY one word: verified, contradicted, or unverifiable. [/INST]"
+                )
+                
+                claim_output = self.llm(claim_prompt, max_tokens=10, temperature=0.0, echo=False)
+                raw_status = clean_single_line(claim_output["choices"][0]["text"]).lower()
+                
+                if "verified" in raw_status and "unverifiable" not in raw_status:
+                    claim_status = "verified"
+                elif "contradicted" in raw_status:
+                    claim_status = "contradicted"
+                else:
+                    claim_status = "unverifiable"
+                    
+                claim_evidence = [{"type": "resume", "quote": line}]
+                if claim_status != "unverifiable":
+                    claim_evidence.extend(repo_evidence)
+                    
+                claim_objects.append({
+                    "claim": claim_text,
+                    "status": claim_status,
+                    "evidence": claim_evidence
+                })
+            
+
+
+#............................................
+
+
             brief_projects.append(
                 {
                     "name": name,
                     "repo": repo["name"],
                     "overview": f"Repository {repo['name']} with {len(paths)} file(s) and {commits} commit(s).",
-                    "relevance": "Evaluated against job requirements during technical interview.",
+                    "relevance": relevance_text,
                     "build_status": build["status"] if build is not None else "unknown",
-                    "claims": [
-                        {
-                            "claim": bullet_text(line),
-                            "status": "unverifiable",
-                            "evidence": [{"type": "resume", "quote": line}],
-                        }
-                        for line in claims
-                    ],
+                    "claims": claim_objects,
                     "statements": statements,
                 }
             )
