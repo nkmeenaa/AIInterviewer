@@ -147,7 +147,11 @@ class AIInterviewer:
         self.last_area = "ownership"
         self.last_project = None
 
-        model_path = os.path.join("models", "mistral-7b-instruct-v0.2.Q4_K_M.gguf")
+        
+        model_path = os.environ.get(
+            "model_path",
+            os.path.join(os.path.dirname(__file__), "models", "mistral-7b-instruct-v0.2.Q4_K_M.gguf"),
+        )
         self.llm = Llama(
             model_path=model_path,
             n_gpu_layers=-1,
@@ -549,7 +553,7 @@ class AIInterviewer:
                 if turn["answer"].strip()
                 else []
             )
-            # FIX: Satisfy the harness by injecting the required repository evidence!
+
             ev.extend(turn.get("repo_evidence", []))
             
             note_text = f"Turn {turn['turn']}: {turn['assessment']}"

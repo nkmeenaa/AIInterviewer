@@ -36,3 +36,5 @@ runs/
 #git
 .git
 .gitignore
+
+.dockerignore
