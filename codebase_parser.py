@@ -1,4 +1,5 @@
 import os
+import sys
 import tree_sitter_python
 import tree_sitter_javascript
 import tree_sitter_java
@@ -33,32 +34,38 @@ LANGUAGE_CONFIG = {
         'language': LANG_CPP,
         'nodes': ['function_definition', 'class_specifier']
     },
+    '.cc': {
+        'language': LANG_CPP,
+        'nodes': ['function_definition', 'class_specifier']
+    },
     '.h': {
+        'language': LANG_CPP,
+        'nodes': ['function_definition', 'class_specifier']
+    },
+    '.hpp': {
         'language': LANG_CPP,
         'nodes': ['function_definition', 'class_specifier']
     }
 }
 
-def extract_python_logic(repo_path: str) -> dict:
-    """Extracts the logic of multiple languages in a repo using tree-sitter"""
+SKIP_DIRS = {'.git', '__pycache__', 'venv', 'node_modules', 'build', 'dist', 'out'}
+
+
+def extract_code_symbols(repo_path: str) -> dict:
+    """Extracts AST blocks with line numbers and signatures across supported languages."""
     extracted_data = {}
 
-    for root, _, files in os.walk(repo_path):
-        # Skip common dependency and environment folders
-        if any(skip in root for skip in ['.git', '__pycache__', 'venv', 'node_modules', 'build']):
-            continue
-            
-        for file in files:
+    for root, dirs, files in os.walk(repo_path):
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
+
+        for file in sorted(files):
             ext = os.path.splitext(file)[1].lower()
-            
-            # Skip files we don't have a configured parser for
             if ext not in LANGUAGE_CONFIG:
                 continue
 
             file_path = os.path.join(root, file)
-            relative_path = os.path.relpath(file_path, repo_path)
-            
-            # Setup the specific parser for this file type
+            relative_path = os.path.relpath(file_path, repo_path).replace(os.sep, "/")
+
             config = LANGUAGE_CONFIG[ext]
             parser = Parser(config['language'])
             target_nodes = config['nodes']
@@ -66,27 +73,46 @@ def extract_python_logic(repo_path: str) -> dict:
             try:
                 with open(file_path, 'rb') as f:
                     source_code = f.read()
-                
-                tree = parser.parse(source_code)
-                root_node = tree.root_node
-                file_logic = []
 
-                # Traverse AST to find the specified nodes
+                tree = parser.parse(source_code)
+                file_symbols = []
+
                 def traverse(node):
                     if node.type in target_nodes:
-                        file_logic.append(node.text.decode('utf-8', errors='replace'))
-                        return # Stop traversing deeper inside the function/class to avoid duplicates
+                        snippet = node.text.decode('utf-8', errors='replace')
+                        first_line = next(
+                            (ln.strip() for ln in snippet.splitlines() if ln.strip()),
+                            ""
+                        )
+                        file_symbols.append({
+                            'path': relative_path,
+                            'node_type': node.type,
+                            'start_line': node.start_point[0] + 1,
+                            'end_line': node.end_point[0] + 1,
+                            'signature': first_line[:120],
+                            'text': snippet,
+                        })
+                        return
                     for child in node.children:
                         traverse(child)
-                        
-                traverse(root_node)
 
-                if file_logic:
-                    extracted_data[relative_path] = file_logic
+                traverse(tree.root_node)
+
+                if file_symbols:
+                    extracted_data[relative_path] = file_symbols
             except Exception as e:
-                print(f"Error parsing {file}: {str(e)}")
-                
+                print(f"Error parsing {file}: {str(e)}", file=sys.stderr)
+
     return extracted_data
+
+
+def extract_python_logic(repo_path: str) -> dict:
+    """Extracts the logic of multiple languages in a repo using tree-sitter."""
+    symbols = extract_code_symbols(repo_path)
+    return {
+        path: [entry['text'] for entry in entries]
+        for path, entries in symbols.items()
+    }
 
 
 if __name__ == "__main__":

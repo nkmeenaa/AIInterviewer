@@ -13,22 +13,40 @@ def analyze_git_history(repo_path: str) -> dict:
 
     commits_data = []
     author_count = Counter()
-    for commit in repo.iter_commits():
-        author_name = commit.author.name
-        author_count[author_name] += 1
+    timestamps = []
+    try:
+        commit_iter = repo.iter_commits("main")
+    except Exception:
+        commit_iter = repo.iter_commits()
+
+    for commit in commit_iter:
+        author_name = commit.author.name or "unknown"
+        author_email = commit.author.email or ""
+        author_key = f"{author_name} <{author_email}>" if author_email else author_name
+        author_count[author_key] += 1
+        timestamps.append(commit.committed_date)
 
         files_changed = list(commit.stats.files.keys())
         commits_data.append({
             "hash": commit.hexsha,
             "author": author_name,
+            "author_email": author_email,
             "date": datetime.fromtimestamp(commit.committed_date).isoformat(),
             "message": commit.message.strip(),
             "files_changed": files_changed,
         })
 
+    total = len(commits_data)
+    span_days = 0
+    if len(timestamps) >= 2:
+        span_days = round((max(timestamps) - min(timestamps)) / 86400.0, 2)
+    top_author_share = round(max(author_count.values()) / total, 2) if total and author_count else 0.0
+
     return {
-        "total_commits": len(commits_data), 
+        "total_commits": total,
         "authors": dict(author_count),
+        "span_days": span_days,
+        "top_author_share": top_author_share,
         "history": commits_data,
     }
 if __name__ == "__main__":
