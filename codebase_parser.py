@@ -48,7 +48,10 @@ LANGUAGE_CONFIG = {
     }
 }
 
-SKIP_DIRS = {'.git', '__pycache__', 'venv', 'node_modules', 'build', 'dist', 'out'}
+SKIP_DIRS = {
+    '.git', '__pycache__', 'venv', '.venv', 'node_modules',
+    'build', 'dist', 'out', '.next', 'migrations', 'coverage',
+}
 
 
 def extract_code_symbols(repo_path: str) -> dict:

@@ -413,6 +413,7 @@ def llm_json(llm, prompt, max_tokens=150, return_raw=False):
             max_tokens=max_tokens,
             temperature=0.0,
             echo=False,
+            stop=["\n\n", "[/INST]"],
             response_format={"type": "json_object"},
         )
     except TypeError:
@@ -564,10 +565,16 @@ def scan_repo_for_injections(
             evidence,
         )
 
+    skip_path_parts = {
+        "node_modules", ".git", ".venv", "venv", "__pycache__", "dist", "build", ".next", "coverage"
+    }
     llm_checks = 0
     max_llm_checks_per_repo = 5
     for path in paths:
-        if path.lower().endswith((".lock", ".svg", ".min.js")) or os.path.basename(path) == ".gitignore":
+        path_parts = set(path.split("/")[:-1])
+        if path_parts & skip_path_parts:
+            continue
+        if path.lower().endswith((".lock", ".svg", ".min.js", ".onnx", ".png", ".jpg")) or os.path.basename(path) == ".gitignore":
             continue
         try:
             raw = git(repo_path, "cat-file", "blob", "main:" + path)

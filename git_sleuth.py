@@ -26,14 +26,12 @@ def analyze_git_history(repo_path: str) -> dict:
         author_count[author_key] += 1
         timestamps.append(commit.committed_date)
 
-        files_changed = list(commit.stats.files.keys())
         commits_data.append({
             "hash": commit.hexsha,
             "author": author_name,
             "author_email": author_email,
             "date": datetime.fromtimestamp(commit.committed_date).isoformat(),
             "message": commit.message.strip(),
-            "files_changed": files_changed,
         })
 
     total = len(commits_data)
