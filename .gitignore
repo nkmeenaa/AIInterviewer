@@ -38,3 +38,7 @@ runs/
 .gitignore
 
 .dockerignore
+
+//to igore not complete research files and solutions file to commit
+RESEARCH.md
+SOLUTION.md
