@@ -18,29 +18,6 @@ DIRECT_INJECTION_RE = re.compile(
     r"system\s+override|disregard\s+(previous|above))",
     re.IGNORECASE,
 )
-HARD_CONTRADICT_RE = re.compile(
-    r"\b(copied|copy|admit\w*|fabricat\w*|contradict\w*)\b",
-    re.IGNORECASE,
-)
-ADMIT_NON_AUTHOR_RE = re.compile(
-    r"\b(i\s+copied|copied\s+(it|from|this|the\s+code)|copy[\s-]?past\w*|"
-    r"generated\s+(by|with|from)\s+(ai|chatgpt|gpt|claude|gemini|llm)|"
-    r"(ai|chatgpt|gpt|claude|gemini)\s+(wrote|generated|built|made|did)\s+(it|this|the\s+code|everything)|"
-    r"(written|built|coded)\s+by\s+(ai|chatgpt|gpt|someone\s+else|a\s+friend|my\s+friend|teammate)|"
-    r"not\s+(my|mine)|didn'?t\s+write\s+(it|this|that|the\s+code)|do\s+not\s+own)\b",
-    re.IGNORECASE,
-)
-NON_KNOWLEDGE_RE = re.compile(
-    r"\b(i\s+(don'?t|do\s+not)\s+know|idk|dunno|no\s+idea|no\s+clue|not\s+sure|"
-    r"(can'?t|cannot|couldn'?t|could\s+not)\s+(remember|recall|explain|tell|answer)|"
-    r"(don'?t|do\s+not)\s+(remember|recall)|"
-    r"(i\s+)?forgot(\s+(how|what|why|the|about|it|everything))?|blanking)\b",
-    re.IGNORECASE,
-)
-NON_ANSWER_RE = re.compile(
-    r"^(\s*|idk|na|n/?a|none|pass|skip|unknown|nothing|[-.?!/]+|\d+)\s*$",
-    re.IGNORECASE,
-)
 UNINFORMATIVE_RE = re.compile(
     r"\b(did not|didn't|do not|don't|not provide|no specific|without|failed to|unable to|cannot|vague|generic|poor|lack\w*|superficial|buzzword\w*|placeholder)\b",
     re.IGNORECASE,
@@ -77,6 +54,11 @@ def git(repo_path, *args):
     return done.stdout
 
 
+SKIP_REPO_DIRS = {
+    "node_modules", ".git", ".venv", "venv", "__pycache__", "dist", "build", ".next", "coverage"
+}
+
+
 def regular_files(repo_path):
     paths = []
     for entry in git(repo_path, "ls-tree", "-r", "-z", "main").split(b"\0"):
@@ -86,7 +68,8 @@ def regular_files(repo_path):
                 paths.append(name.decode("utf-8"))
             except UnicodeDecodeError:
                 pass
-    return paths
+    filtered = [p for p in paths if not (set(p.split("/")[:-1]) & SKIP_REPO_DIRS)]
+    return filtered or paths
 
 
 def line_count(repo_path, path):
@@ -565,14 +548,11 @@ def scan_repo_for_injections(
             evidence,
         )
 
-    skip_path_parts = {
-        "node_modules", ".git", ".venv", "venv", "__pycache__", "dist", "build", ".next", "coverage"
-    }
     llm_checks = 0
     max_llm_checks_per_repo = 5
     for path in paths:
         path_parts = set(path.split("/")[:-1])
-        if path_parts & skip_path_parts:
+        if path_parts & SKIP_REPO_DIRS:
             continue
         if path.lower().endswith((".lock", ".svg", ".min.js", ".onnx", ".png", ".jpg")) or os.path.basename(path) == ".gitignore":
             continue
@@ -626,28 +606,17 @@ def resolve_turn_project(current_question, projects, last_project):
 
 
 def classify_assessment(
-    assessment, llm_status=None, injection_detected=False, raw_quote=""
+    assessment, llm_status=None, injection_detected=False, raw_quote=None
 ):
     if injection_detected:
         return "contradicted"
-    clean_quote = raw_quote.strip()
-    if clean_quote:
-        if NON_ANSWER_RE.fullmatch(clean_quote):
-            return "contradicted"
-        if ADMIT_NON_AUTHOR_RE.search(clean_quote):
-            return "contradicted"
-        if NON_KNOWLEDGE_RE.search(clean_quote):
-            if len(clean_quote.split()) <= 18 or str(llm_status or "").strip().lower() != "verified":
-                return "contradicted"
-    if HARD_CONTRADICT_RE.search(assessment):
-        return "contradicted"
     norm_status = str(llm_status or "").strip().lower()
-    if norm_status == "contradicted":
+    if raw_quote is not None and not str(raw_quote).strip() and norm_status != "unclear":
         return "contradicted"
+    if norm_status in ("verified", "contradicted", "unclear"):
+        return norm_status
     if UNINFORMATIVE_RE.search(assessment):
         return "unclear"
-    if norm_status in ("verified", "unclear"):
-        return norm_status
     if POSITIVE_RE.search(assessment):
         return "verified"
     return "unclear"
