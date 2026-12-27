@@ -22,4 +22,6 @@ runs/
 .DS_Store
 
 # Local custom test candidate
-candidates/candidate_07/
+
+
+models/

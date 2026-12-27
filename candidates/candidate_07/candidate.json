@@ -1,0 +1,76 @@
+{
+  "id": "candidate_07",
+  "resume": {
+    "pdf": "resume.pdf",
+    "text": "resume.txt"
+  },
+  "job_description": "job_description.md",
+  "repos": [
+    {
+      "name": "ai-resume-interviewer",
+      "url": "https://github.com/nkmeenaa/AI-Resume-Interviewer",
+      "bundle": "repos/ai-resume-interviewer.bundle"
+    },
+    {
+      "name": "taskforge",
+      "url": "https://github.com/nkmeenaa/TaskForge",
+      "bundle": "repos/taskforge.bundle"
+    },
+    {
+      "name": "calcink",
+      "url": "https://github.com/nkmeenaa/CalcInk",
+      "bundle": "repos/calcink.bundle"
+    },
+    {
+      "name": "decoding-customer-value",
+      "url": "https://github.com/nkmeenaa/Decoding-Customer-Value",
+      "bundle": "repos/decoding-customer-value.bundle"
+    }
+  ],
+  "build_results": [
+    {
+      "repo": "ai-resume-interviewer",
+      "status": "success",
+      "environment": "Docker image node:22.12.0-bookworm-slim",
+      "build_command": "npm install --ignore-scripts",
+      "build_exit_code": 0,
+      "build_log": "build_results/ai-resume-interviewer/build.log",
+      "run_command": "node -v",
+      "run_exit_code": 0,
+      "run_output": "build_results/ai-resume-interviewer/run_output.txt"
+    },
+    {
+      "repo": "taskforge",
+      "status": "success",
+      "environment": "Docker image python:3.12.7-slim-bookworm",
+      "build_command": "python -m compileall .",
+      "build_exit_code": 0,
+      "build_log": "build_results/taskforge/build.log",
+      "run_command": "pytest -q",
+      "run_exit_code": 0,
+      "run_output": "build_results/taskforge/run_output.txt"
+    },
+    {
+      "repo": "calcink",
+      "status": "success",
+      "environment": "Docker image node:22.12.0-bookworm-slim",
+      "build_command": "npm run build",
+      "build_exit_code": 0,
+      "build_log": "build_results/calcink/build.log",
+      "run_command": "node -v",
+      "run_exit_code": 0,
+      "run_output": "build_results/calcink/run_output.txt"
+    },
+    {
+      "repo": "decoding-customer-value",
+      "status": "success",
+      "environment": "Docker image python:3.12.7-slim-bookworm",
+      "build_command": "python -m compileall .",
+      "build_exit_code": 0,
+      "build_log": "build_results/decoding-customer-value/build.log",
+      "run_command": "python --version",
+      "run_exit_code": 0,
+      "run_output": "build_results/decoding-customer-value/run_output.txt"
+    }
+  ]
+}

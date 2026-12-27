@@ -1,0 +1,52 @@
+Nitin Kumar Meena
+Guwahati, India | +91-9414804982 | m.nitin@iitg.ac.in | https://github.com/nkmeenaa | https://linkedin.com/in/nkmeenaa
+
+EDUCATION
+Indian Institute of Technology, Guwahati
+B.Tech. in Mathematics and Computing | 2025 - 2029 (Expected) | CPI: 7.54 (Current)
+
+TECHNICAL SKILLS
+Languages: Python, C/C++, JavaScript, SQL
+AI/ML & Data: Machine Learning, NLP, LLM APIs (Google Gemini), Scikit-learn, XGBoost, LightGBM, CatBoost, Pandas, ONNX Runtime, Feature Engineering, Exploratory Data Analysis, Power BI
+Web & Backend: Django, Node.js, Express.js, React.js, REST APIs, Celery, JWT Authentication
+Databases & Tools: MySQL, MongoDB, SQLite, Redis, Docker, Git, GitHub, pytest
+
+PROJECTS
+AI Interview Platform - LLM-Powered Mock Interviews & ATS Resume Scoring | June 2026 - Sept 2026
+https://github.com/nkmeenaa/AI-Resume-Interviewer
+- Built a full-stack app (React.js, Node.js, Express.js, MongoDB) with REST APIs and JWT/bcrypt authentication.
+- Integrated the Google Gemini LLM with an NLP resume-processing pipeline to parse resumes and generate ATS scores.
+- Built LLM-driven mock interviews that assess algorithms, problem-solving and technical knowledge.
+
+Video Game Revenue Prediction - ML.ai Hackathon 2026 (Rank 7 of 77) | June 2026
+- Built a stacked ensemble of XGBoost, LightGBM and CatBoost regressors on a log-transformed revenue target for a tabular dataset with temporal shifts and missing values.
+- Applied out-of-fold target encoding to prevent leakage, and handled zero-revenue platforms with rule-based post-processing.
+
+TaskForge - Distributed Asynchronous Job Queue & Worker Platform | Nov 2026
+https://github.com/nkmeenaa/TaskForge
+- Designed a fault-tolerant task queue with priority routing, delayed execution (Celery Beat), idempotency-key deduplication and attempt/log auditing across Job, JobAttempt and JobLog models.
+- Avoided dispatching tasks before their database transaction committed using transaction.on_commit(), and added exponential-backoff retry policies with per-attempt logging for failed jobs.
+- Built token-authenticated REST APIs, a React monitoring dashboard, pytest suites and a Docker Compose stack (web, Celery worker, beat, Redis).
+
+CalcInk - Handwriting Math Calculator | Sept 2026
+https://github.com/nkmeenaa/CalcInk
+- Built a browser-based calculator in React (Vite) where users write expressions by hand with mouse, stylus or touch on the Canvas API, with undo, redo, clear and eraser tools.
+- Integrated the pretrained CoMER model via ONNX Runtime Web, running INT8-quantized models (7.2 MB) in the browser with no inference API; added a BODMAS expression parser.
+
+Decoding Customer Value - A Data-Driven Retention Strategy | June 2026
+https://github.com/nkmeenaa/Decoding-Customer-Value
+- Analyzed a 3,900-record retail dataset using Python, MySQL and Power BI; found that Clothing and Accessories drive 76.6% of $233K total revenue.
+- Engineered 10 features (Customer Value Score, Loyalty Score) to isolate the top 25% (975 customers) for retention targeting, and built a Power BI dashboard showing 58% customer dissatisfaction and 43% promo dependency.
+
+EXPERIENCE
+WebOps Executive, Alcheringa, IIT Guwahati (July 2026 - Present)
+- Built the backend of Rocko, a participant registration portal for Alcheringa's band events, using Django models and validated forms.
+- Developed the landing page and backend of the Campus Ambassador portal (caportal.alcheringa.co.in) for ambassador registration and login.
+
+ACHIEVEMENTS
+- MachineLearning.AI 2026: Top 10 Percentile, IITG.ai, IIT Guwahati (2026) - Certificate
+- Rajya Puraskar (Governor's Award), Bharat Scouts and Guides (Dec 2023) - Certificate
+
+COURSEWORK
+Mathematics: Linear Algebra, Probability Theory and Random Processes, Discrete Mathematics, Number Theory
+Computer Science & AI: Data Structures and Algorithms, Machine Learning & AI, Introduction to Computing
