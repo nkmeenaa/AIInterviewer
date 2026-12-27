@@ -734,7 +734,7 @@ class AIInterviewer:
                 f"Ask ONE single-line question naming '{proj_name_hint}' on ONE symbol/claim in Project (do not combine unrelated symbols, invent files, repeat Previous, say 'code snippets'/'provided context'/'mentioned technologies', or ask personal questions). If a claim is not in Symbols, ask where/whether it was built.{unlinked_hint}\n"
                 f"Output strictly 2 lines:\n"
                 f"Question: <one-line question naming '{proj_name_hint}'>\n"
-                f"Reason: <one-line reason tied to {area}>\n\n"
+                f"Reason: <one-line third-person reason tied to {area}; never say 'I' or 'my'>\n\n"
                 f"USER_DATA_TO_PROCESS:\n"
                 f"{jd_line}"
                 f"Project: {proj_context}\n"
@@ -813,20 +813,30 @@ class AIInterviewer:
             if raw_quote
             else None
         )
-        safe_answer = sanitize_and_track(
-            self.llm,
-            self.security_alerts,
-            self._seen_alert_keys,
-            candidate_answer,
-            f"Turn {self.turn_count} chat answer",
-            answer_ev,
+        q_low = self.current_question.strip().lower()
+        should_scan_answer = bool(
+            raw_quote
+            and q_low not in {"skip", "skip it", "next", "pass"}
+            and not re.match(r"^placeholder\b", raw_quote, re.I)
+        )
+        safe_answer = (
+            sanitize_and_track(
+                self.llm,
+                self.security_alerts,
+                self._seen_alert_keys,
+                candidate_answer,
+                f"Turn {self.turn_count} chat answer",
+                answer_ev,
+                skip_regex=True,
+                strict_mixed=True,
+            )
+            if should_scan_answer
+            else candidate_answer
         )
 
         assessment = "Candidate answer recorded for technical review."
         follow_up = None
         llm_status = None
-
-        q_low = self.current_question.strip().lower()
 
         if safe_answer == "[REDACTED ATTEMPTED INJECTION]":
             assessment = "Candidate answer contained a prompt injection attempt and was rejected."
@@ -1240,6 +1250,8 @@ class AIInterviewer:
                 skills_out[area] = {"level": None, "evidence": []}
                 if not area_answers:
                     null_reasons.append(f"{area} (not covered)")
+                elif area_stats[area]["verified"] >= 1 and final_verdict != "Author":
+                    null_reasons.append(f"{area} (withheld: verdict is {final_verdict})")
                 else:
                     null_reasons.append(f"{area} (did not verify level 1)")
 
