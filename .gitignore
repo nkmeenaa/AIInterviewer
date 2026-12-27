@@ -13,32 +13,13 @@ dist/
 # Virtual environments
 .venv/
 venv/
-env/
-ENV/
 
-# Local environment variables and credentials
-.env
-.env.*
-!.env.example
-
-# Local model weights and downloads
-models/
 
 # Generated run artifacts
 runs/
 
-# Git metadata directories
-.git/
-
 # macOS
 .DS_Store
 
-#git
-.git
-.gitignore
-
-.dockerignore
-
-
-
-Candidate_07
+# Local custom test candidate
+candidates/candidate_07/

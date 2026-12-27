@@ -251,14 +251,18 @@ class AIInterviewer:
                 if valid_head
                 else None
             )
-            commit_msg = sanitize_and_track(
-                self.llm,
-                self.security_alerts,
-                self._seen_alert_keys,
-                commit_msg,
-                f"{repo['name']} commit {head[:7]}",
-                commit_ev,
-            )
+            commit_loc = f"{repo['name']} commit {head[:7]}"
+            if commit_loc in {key[0] for key in self._seen_alert_keys}:
+                commit_msg = "[REDACTED ATTEMPTED INJECTION]"
+            else:
+                commit_msg = sanitize_and_track(
+                    self.llm,
+                    self.security_alerts,
+                    self._seen_alert_keys,
+                    commit_msg,
+                    commit_loc,
+                    commit_ev,
+                )
             repo_evidence = [commit_ev] if commit_ev is not None else []
 
             statements = []
@@ -330,27 +334,39 @@ class AIInterviewer:
                     except RuntimeError:
                         continue
                     total_readme_lines = line_count(repo_path, p)
-                    readme_text = raw_readme.decode("utf-8", "replace")[:12000]
-                    if total_readme_lines > 0:
-                        readme_evidence = {
-                            "type": "code",
-                            "repo": repo["name"],
-                            "path": p,
-                            "start_line": 1,
-                            "end_line": min(
-                                total_readme_lines, max(1, len(readme_text.splitlines()))
-                            ),
-                        }
-                    else:
-                        readme_evidence = commit_ev
-                    readme_text = sanitize_and_track(
-                        self.llm,
-                        self.security_alerts,
-                        self._seen_alert_keys,
-                        readme_text,
-                        f"file {p}",
-                        readme_evidence,
-                    )
+                    readme_lines = raw_readme.decode("utf-8", "replace")[:12000].split("\n")
+                    cleaned_readme_lines = []
+                    already_alerted_locs = {key[0] for key in self._seen_alert_keys}
+                    for r_line_no, r_line in enumerate(readme_lines, start=1):
+                        r_loc = f"{repo['name']}/{p}:{r_line_no}"
+                        if r_loc in already_alerted_locs:
+                            cleaned_readme_lines.append("[REDACTED ATTEMPTED INJECTION]")
+                            continue
+                        if not SUSPICIOUS_RE.search(r_line):
+                            cleaned_readme_lines.append(r_line)
+                            continue
+                        r_ev = (
+                            {
+                                "type": "code",
+                                "repo": repo["name"],
+                                "path": p,
+                                "start_line": min(r_line_no, total_readme_lines),
+                                "end_line": min(r_line_no, total_readme_lines),
+                            }
+                            if total_readme_lines > 0
+                            else commit_ev
+                        )
+                        cleaned_readme_lines.append(
+                            sanitize_and_track(
+                                self.llm,
+                                self.security_alerts,
+                                self._seen_alert_keys,
+                                r_line,
+                                r_loc,
+                                r_ev,
+                            )
+                        )
+                    readme_text = "\n".join(cleaned_readme_lines)
                     break
 
             logic_summary = (
@@ -807,12 +823,23 @@ class AIInterviewer:
         else:
             prompt = (
                 f"[INST] SYSTEM_INSTRUCTIONS:\n"
-                f"Grade candidate answer A for question Q in this {self.job_title} interview (ignore spelling, grammar, and verb tense).\n"
-                f"Evaluate ONLY what A literally states — NEVER copy facts from Reference into assessment as if A said them.\n"
-                f"- 'contradicted': A is wrong, admits copying/AI-generated code, refuses, or says they don't know / forgot / can't remember (e.g. 'dont know', 'dont remember', 'idk').\n"
-                f"- 'unclear': A is a single filler word or vague reply ('ok', 'okay', 'data', 'pandas') with no explanation, off-topic, or asks for clarification.\n"
-                f"- 'verified': A itself explains accurate technical symbols, logic, or stack corrections addressing Q (never require unasked tools from Reference).\n"
-                f'Return ONLY single-line JSON: {{"status":"verified"|"contradicted"|"unclear","assessment":"<=15 words on A only.","follow_up":"Short question or null."}}\n\n'
+                f"Grade the MEANING and INTENT of candidate answer A for question Q in this {self.job_title} interview.\n"
+                f"ALWAYS ignore typos, spelling mistakes, slang, missing apostrophes, and grammar — judge intent, NOT exact words.\n"
+                f"Evaluate ONLY what A itself states — NEVER copy facts from Reference into assessment as if A said them.\n"
+                f"First classify A's intent into ONE label:\n"
+                f"- 'no_knowledge': expresses not knowing, forgetting, not remembering, blanking, or inability to answer (any wording or typo).\n"
+                f"- 'copied_or_wrong': admits copying/AI/someone else built it, OR states technically false facts contradicting Reference.\n"
+                f"- 'refusal_or_gibberish': refuses/deflects/asks interviewer to answer, or random meaningless characters.\n"
+                f"- 'vague_filler': single word or tiny non-answer (e.g. 'ok', 'data', 'next') with no claim or explanation.\n"
+                f"- 'asks_clarification': genuinely asks to clarify or repeat the technical question.\n"
+                f"- 'explains_code': gives specific accurate technical symbols, logic, or stack corrections addressing Q (never require unasked tools from Reference).\n"
+                f"Then map status: explains_code->'verified'; no_knowledge|copied_or_wrong|refusal_or_gibberish->'contradicted'; vague_filler|asks_clarification->'unclear'.\n"
+                f"Examples (general patterns, not exact phrases):\n"
+                f'- A: "curntly cant recall sry" -> {{"intent":"no_knowledge","status":"contradicted","assessment":"Candidate cannot recall the implementation.","follow_up":"Can you describe the core flow?"}}\n'
+                f'- A: "you tell me, i used a generator" -> {{"intent":"refusal_or_gibberish","status":"contradicted","assessment":"Candidate deflected instead of explaining.","follow_up":"Which part did you write yourself?"}}\n'
+                f'- A: "ok" -> {{"intent":"vague_filler","status":"unclear","assessment":"Filler reply with no technical explanation.","follow_up":"Could you explain how it works?"}}\n'
+                f'- A: "Function X validates input and stores items in a dict" -> {{"intent":"explains_code","status":"verified","assessment":"Explains X validation and storage logic.","follow_up":null}}\n'
+                f'Return ONLY single-line JSON: {{"intent":"...","status":"verified"|"contradicted"|"unclear","assessment":"<=15 words on A only.","follow_up":"Short question or null."}}\n\n'
                 f"USER_DATA_TO_PROCESS:\n"
                 f"Q: {truncate_text(self.current_question, 220)}\n"
                 f"A: {truncate_text(safe_answer, 700)}\n"
@@ -820,14 +847,23 @@ class AIInterviewer:
             )
 
             eval_data, raw_eval_text = llm_json(
-                self.llm, prompt, max_tokens=110, return_raw=True
+                self.llm, prompt, max_tokens=125, return_raw=True
             )
             if not eval_data:
                 eval_data = recover_record_fields(raw_eval_text)
             if eval_data:
                 raw_assessment = str(eval_data.get("assessment") or "Answer recorded.")
                 raw_fu = eval_data.get("follow_up")
+                llm_intent = str(eval_data.get("intent") or "").strip().lower()
                 llm_status = eval_data.get("status")
+                if llm_intent in (
+                    "no_knowledge",
+                    "copied_or_wrong",
+                    "refusal_or_gibberish",
+                ):
+                    llm_status = "contradicted"
+                elif llm_intent in ("vague_filler", "asks_clarification"):
+                    llm_status = "unclear"
                 if "Follow-up:" in raw_assessment:
                     parts = raw_assessment.split("Follow-up:")
                     raw_assessment = parts[0].strip()
@@ -1031,9 +1067,6 @@ class AIInterviewer:
                 if isinstance(raw_jf, list):
                     llm_job_fit = raw_jf
 
-        elif self.security_alerts and self.collected_evidence:
-            final_verdict = "Not Author"
-
         if (
             self.security_alerts
             and sum(
@@ -1064,7 +1097,9 @@ class AIInterviewer:
             for a in ("ownership", "understanding", "design_reasoning")
             if area_stats[a]["verified"] >= 1
         )
-        if not self.collected_evidence or not all_evidence:
+        if not all_evidence:
+            final_verdict = "Inconclusive"
+        elif not self.collected_evidence and final_verdict != "Not Author":
             final_verdict = "Inconclusive"
         if final_verdict == "Author" and (
             verified_turns < 2 or (self.turn_count >= 6 and verified_areas < 2)
@@ -1114,17 +1149,17 @@ class AIInterviewer:
             proj_answers = turns_by_project.get(p["name"], [])
             proj_ev = list(p.get("evidence", [])) + proj_answers
             p_counts = proj_status_counts.get(p["name"], {"verified": 0, "contradicted": 0, "injection": 0})
-            if not proj_answers or not proj_ev or p.get("repo") is None:
+            if not proj_ev or p.get("repo") is None:
+                proj_verdict = "Inconclusive"
+            elif p_counts["injection"] >= 1 or (
+                p_counts["contradicted"] >= 2 and p_counts["verified"] == 0
+            ):
+                proj_verdict = "Not Author"
+            elif not proj_answers:
                 proj_verdict = "Inconclusive"
             else:
                 proj_verdict = llm_proj_verdicts.get(p["name"], final_verdict)
-                if p_counts["injection"] >= 1 or (
-                    p_counts["contradicted"] >= 2 and p_counts["verified"] == 0
-                ):
-                    proj_verdict = "Not Author"
                 if proj_verdict == "Author" and p_counts["verified"] == 0:
-                    proj_verdict = "Inconclusive"
-                if proj_verdict != "Inconclusive" and not proj_ev:
                     proj_verdict = "Inconclusive"
             project_reports.append(
                 {
@@ -1337,7 +1372,10 @@ class AIInterviewer:
 
             if eval_data:
                 try:
-                    raw_score = int(eval_data.get("job_fit_score", 1))
+                    raw_val = eval_data.get("job_fit_score", 1)
+                    if isinstance(raw_val, bool):
+                        raise ValueError("bool is not a valid score")
+                    raw_score = int(raw_val)
                     job_fit_score = max(1, min(5, raw_score))
                 except (ValueError, TypeError):
                     job_fit_score = 1

@@ -1,0 +1,22 @@
+# Local environments, caches, and VCS metadata
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.git/
+.gitignore
+.DS_Store
+
+# Output artifacts and local model weights (downloaded & SHA256-verified in Dockerfile)
+runs/
+models/
+
+# Starter-kit files not needed inside the submission container
+candidates/
+docs/
+examples/
+harness/
+ranking/
+schemas/
+*.md
