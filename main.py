@@ -70,10 +70,13 @@ def _token_hits(tokens, haystack):
     )
 
 
-def _code_excerpt_for_turn(project, question, answer, max_chars=700):
+def _code_excerpt_for_turn(project, question, answer, max_chars=450):
     """Fetch a compact relevant snippet from the project's actual code for record() grounding."""
     if not project or not project.get("repo_path") or not project.get("paths"):
         return ""
+    generic_stems = {
+        "app", "api", "init", "index", "main", "run", "test", "tests", "utils", "log", "data"
+    }
     repo_path = project["repo_path"]
     q_low = (question or "").lower()
     qa_low = f"{question or ''} {answer or ''}".lower()
@@ -85,11 +88,15 @@ def _code_excerpt_for_turn(project, question, answer, max_chars=700):
         base = os.path.basename(p_low)
         stem = os.path.splitext(base)[0]
         score = 0
-        if p_low in q_low:
+        if re.search(rf"(?<![a-z0-9_/]){re.escape(p_low)}(?![a-z0-9_])", q_low):
             score = 6
         elif base and re.search(rf"(?<![a-z0-9]){re.escape(base)}(?![a-z0-9])", qa_low):
             score = 5
-        elif len(stem) >= 3 and re.search(rf"(?<![a-z0-9]){re.escape(stem)}(?![a-z0-9])", qa_low):
+        elif (
+            len(stem) >= 3
+            and stem not in generic_stems
+            and re.search(rf"(?<![a-z0-9]){re.escape(stem)}(?![a-z0-9])", qa_low)
+        ):
             score = 3
         if score > 0:
             scored.append((score, path))
@@ -116,7 +123,7 @@ def _code_excerpt_for_turn(project, question, answer, max_chars=700):
 
 
 def _pick_job_fit_target(requirements, pool, transcript):
-    """Pick the next uncovered requirement and the least-asked matching repo project."""
+    """Pick the next uncovered requirement and the best-matching repo project (tie-break: least-asked)."""
     repo_pool = [p for p in pool if p.get("repo")]
     if not requirements or not repo_pool:
         return None
@@ -374,8 +381,10 @@ class AIInterviewer:
             )
 
             readme_text = "No README found."
-            for p in paths:
-                if "readme" in p.lower():
+            root_readmes = [p for p in paths if "/" not in p and p.lower().startswith("readme")]
+            nested_readmes = [p for p in paths if p not in root_readmes and "readme" in p.lower()]
+            for p in root_readmes + nested_readmes:
+                if True:
                     try:
                         raw_readme = git(repo_path, "cat-file", "blob", "main:" + p)
                     except RuntimeError:
@@ -852,6 +861,8 @@ class AIInterviewer:
         project = resolve_turn_project(
             self.current_question, self.projects, self.last_project
         )
+        if project is not None:
+            self.last_project = project
         proj_context = truncate_text(
             (project.get("detail_context") or project["summary"])
             if project
@@ -1308,7 +1319,7 @@ class AIInterviewer:
                         if key not in seen_r:
                             seen_r.add(key)
                             good_repo_ev.append(ev)
-                area_ev = good_ans_ev + (good_repo_ev or all_repo_evidence[:3])
+                area_ev = good_ans_ev + good_repo_ev
                 skills_out[area] = {"level": lvl, "evidence": area_ev}
             else:
                 skills_out[area] = {"level": None, "evidence": []}
@@ -1338,7 +1349,7 @@ class AIInterviewer:
             )
             lvl = None
             if final_verdict == "Author" and matched_ans and matched_repo:
-                lvl = llm_lvl if llm_lvl is not None else (min(2, len(matched_ans)) if strong_match else None)
+                lvl = llm_lvl if llm_lvl is not None else min(2, len(matched_ans))
             ev = [{"type": "job_description", "quote": line}]
             if lvl is not None:
                 ev.extend(matched_ans)
@@ -1503,6 +1514,13 @@ class AIInterviewer:
                 and "uncertainty" not in reason_text.lower()
             ):
                 reason_text = f"Candidate demonstrated {total_skill_points} skill points, but authorship remains inconclusive."
+            elif (
+                verdict == "Not Author"
+                and "not author" not in reason_text.lower()
+                and "failed" not in reason_text.lower()
+                and "ownership" not in reason_text.lower()
+            ):
+                reason_text = f"Candidate failed to verify ownership ({author_projects} verified project(s), {total_skill_points} skill points)."
 
             scored_reports.append(
                 {
