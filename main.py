@@ -65,7 +65,54 @@ def _req_tokens(text):
 
 def _token_hits(tokens, haystack):
     low = haystack.lower()
-    return sum(1 for tok in tokens if re.search(rf"(?<![a-z0-9]){re.escape(tok)}", low))
+    return sum(
+        1 for tok in tokens if re.search(rf"(?<![a-z0-9]){re.escape(tok)}(?![a-z0-9])", low)
+    )
+
+
+def _code_excerpt_for_turn(project, question, answer, max_chars=700):
+    """Fetch a compact relevant snippet from the project's actual code for record() grounding."""
+    if not project or not project.get("repo_path") or not project.get("paths"):
+        return ""
+    repo_path = project["repo_path"]
+    q_low = (question or "").lower()
+    qa_low = f"{question or ''} {answer or ''}".lower()
+    scored = []
+    for path in project["paths"]:
+        p_low = path.lower()
+        if p_low.endswith((".lock", ".svg", ".min.js", ".onnx", ".png", ".jpg", ".json", ".md", ".csv")):
+            continue
+        base = os.path.basename(p_low)
+        stem = os.path.splitext(base)[0]
+        score = 0
+        if p_low in q_low:
+            score = 6
+        elif base and re.search(rf"(?<![a-z0-9]){re.escape(base)}(?![a-z0-9])", qa_low):
+            score = 5
+        elif len(stem) >= 3 and re.search(rf"(?<![a-z0-9]){re.escape(stem)}(?![a-z0-9])", qa_low):
+            score = 3
+        if score > 0:
+            scored.append((score, path))
+    if not scored:
+        for ev in project.get("evidence", []):
+            if ev.get("type") == "code" and ev.get("path") and not ev["path"].lower().endswith(".md"):
+                scored.append((1, ev["path"]))
+                break
+    if not scored:
+        return ""
+    scored.sort(key=lambda item: (-item[0], len(item[1])))
+    chosen = scored[0][1]
+    try:
+        raw = git(repo_path, "cat-file", "blob", "main:" + chosen)
+    except RuntimeError:
+        return ""
+    if b"\x00" in raw:
+        return ""
+    text = raw.decode("utf-8", "replace")
+    excerpt = relevant_excerpt(text, f"{question} {answer}", max_chars=max_chars)
+    excerpt = DIRECT_INJECTION_RE.sub("[REDACTED ATTEMPTED INJECTION]", excerpt)
+    excerpt = re.sub(r"\[/?INST\]", "", excerpt, flags=re.I)
+    return f"Code ({chosen}):\n{excerpt}" if excerpt else ""
 
 
 def _pick_job_fit_target(requirements, pool, transcript):
@@ -86,8 +133,10 @@ def _pick_job_fit_target(requirements, pool, transcript):
                 asked = sum(1 for t in transcript if t.get("project") == p["name"])
                 candidates.append((asked, -hits, pos, p))
         if candidates:
-            candidates.sort(key=lambda item: (item[0], item[1], item[2]))
-            return idx, candidates[0][3]
+            strong = [c for c in candidates if -c[1] >= 2]
+            chosen = strong if strong else candidates
+            chosen.sort(key=lambda item: (item[1], item[0], item[2]))
+            return idx, chosen[0][3]
     return None
 
 
@@ -456,6 +505,8 @@ class AIInterviewer:
                     "internal": {
                         "name": name,
                         "repo": repo["name"],
+                        "repo_path": repo_path,
+                        "paths": paths,
                         "relevance_score": relevance_score,
                         "relevance_text": relevance_text,
                         "commits": commits,
@@ -807,6 +858,10 @@ class AIInterviewer:
             else self.context_summary,
             600,
         )
+        code_excerpt = _code_excerpt_for_turn(
+            project, self.current_question, candidate_answer, max_chars=450
+        )
+        ref_block = f"{proj_context}\n{code_excerpt}" if code_excerpt else proj_context
         raw_quote = candidate_answer.strip()
         answer_ev = (
             {"type": "answer", "turn": self.turn_count, "quote": raw_quote}
@@ -817,7 +872,7 @@ class AIInterviewer:
         should_scan_answer = bool(
             raw_quote
             and q_low not in {"skip", "skip it", "next", "pass"}
-            and not re.match(r"^placeholder\b", raw_quote, re.I)
+            and not re.match(r"^placeholder answer\b", raw_quote, re.I)
         )
         safe_answer = (
             sanitize_and_track(
@@ -848,7 +903,7 @@ class AIInterviewer:
             assessment = "Candidate did not provide an answer."
             follow_up = f"In {project['name'] if project else 'this project'}, could you explain how you built the core logic?"
             llm_status = "contradicted"
-        elif re.match(r"^placeholder\b", raw_quote, re.I):
+        elif re.match(r"^placeholder answer\b", raw_quote, re.I):
             assessment = "Candidate provided a placeholder answer without technical details."
             follow_up = f"In {project['name'] if project else 'this project'}, could you explain the specific code or flow?"
             llm_status = "unclear"
@@ -877,7 +932,7 @@ class AIInterviewer:
                 f"USER_DATA_TO_PROCESS:\n"
                 f"Q: {truncate_text(self.current_question, 220)}\n"
                 f"A: {truncate_text(safe_answer, 700)}\n"
-                f"Reference ({project['name'] if project else 'project'}): {proj_context}\n[/INST]"
+                f"Reference ({project['name'] if project else 'project'}): {ref_block}\n[/INST]"
             )
 
             eval_data, raw_eval_text = llm_json(
@@ -1131,7 +1186,9 @@ class AIInterviewer:
         contradicted_turns = sum(
             1 for t in self.interview_transcript if t.get("status") == "contradicted"
         )
-        if (contradicted_turns >= 2 and verified_turns == 0) or contradicted_turns >= 4:
+        if (contradicted_turns >= 2 and verified_turns == 0) or (
+            contradicted_turns >= 4 and contradicted_turns > verified_turns
+        ):
             final_verdict = "Not Author"
 
         all_repo_evidence = []
@@ -1207,6 +1264,12 @@ class AIInterviewer:
             else:
                 proj_verdict = llm_proj_verdicts.get(p["name"], final_verdict)
                 if proj_verdict == "Author" and p_counts["verified"] == 0:
+                    proj_verdict = "Inconclusive"
+                elif (
+                    proj_verdict == "Not Author"
+                    and p_counts["contradicted"] == 0
+                    and p_counts["injection"] == 0
+                ):
                     proj_verdict = "Inconclusive"
             project_reports.append(
                 {
