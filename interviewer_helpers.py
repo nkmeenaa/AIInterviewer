@@ -46,6 +46,42 @@ def strip_control_tokens(text):
     return CONTROL_TOKEN_RE.sub("", text)
 
 
+def strip_prompt_leaks(text):
+    """Replace leaked internal prompt terms with natural repository/codebase wording."""
+    if not text:
+        return text
+    cleaned = re.sub(
+        r"\b(?:the\s+)?(?:provided|given)\s+(?:code\s+snippets?|code|snippets?|context)\s+(?:or|and)\s+(?:the\s+)?(?:reference|given\s+context|context)\b",
+        "the repository",
+        text,
+        flags=re.IGNORECASE,
+    )
+    cleaned = re.sub(
+        r"\b(?:the\s+)?(?:provided|given)\s+(?:code\s+snippets?|code|snippets?|context)\b",
+        "the codebase",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
+    cleaned = re.sub(
+        r"\b(?:from|in|per|against|of|to|or|and|the)\s+Reference\b",
+        lambda m: (
+            "the repository"
+            if m.group(0).lower().startswith("the ")
+            else m.group(0).split()[0] + " the repository"
+        ),
+        cleaned,
+    )
+    cleaned = re.sub(
+        r"\b(?:USER_DATA_TO_PROCESS|SYSTEM_INSTRUCTIONS)\b",
+        "the repository",
+        cleaned,
+    )
+    cleaned = re.sub(r"\bmentioned\s+technologies\b", "the stack", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\bthe\s+the\s+(repository|codebase)\b", r"the \1", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s{2,}", " ", cleaned).strip()
+    return cleaned
+
+
 def resolve_git_ref(repo_path):
     """Return 'main' when present, otherwise fall back to 'HEAD'."""
     if repo_path in _GIT_REF_CACHE:

@@ -41,6 +41,7 @@ from interviewer_helpers import (
     scan_resume_for_injections,
     score_relevance,
     strip_control_tokens,
+    strip_prompt_leaks,
     truncate_text,
 )
 
@@ -932,6 +933,8 @@ class AIInterviewer:
             )
             suggested_question = f"In {project['name']}, {body}"
 
+        suggested_question = strip_prompt_leaks(suggested_question)
+        suggested_reason = strip_prompt_leaks(suggested_reason)
         self.suggested_question = suggested_question
         proj_name = project["name"] if project else None
         repo_evidence = project.get("evidence", [])[:5] if project else []
@@ -1027,7 +1030,7 @@ class AIInterviewer:
             prompt = (
                 f"[INST] SYSTEM_INSTRUCTIONS:\n"
                 f"Grade candidate A's intent for Q ({self.job_title}). Ignore typos/slang/grammar.\n"
-                f"Judge ONLY what A states — never copy Reference facts or say 'Reference'/'provided code snippets'/'given context'.\n"
+                f"Judge ONLY what A states — never copy repo facts not stated in A or echo internal prompt labels; refer only to the repository or project.\n"
                 f"Check topic FIRST: if A answers a different topic or pasted UI noise, use 'off_topic'->'unclear'.\n"
                 f"intent:\n"
                 f"- 'no_knowledge': doesn't know/forgot/can't recall (any wording/typo).\n"
@@ -1047,7 +1050,7 @@ class AIInterviewer:
                 f'- Q:"How X caches?" A:"I used Redis to cache requests" -> {{"intent":"partial_explanation","status":"unclear","assessment":"Names Redis without explaining caching mechanics.","follow_up":"How are cache keys and invalidation handled?"}}\n'
                 f'- Q:"Why skip bad lines?" A:"percentile picks nearest rank" -> {{"intent":"off_topic","status":"unclear","assessment":"Discusses percentile, not bad lines.","follow_up":"How are bad lines handled?"}}\n'
                 f'- Q:"How X?" A:"X validates input in a dict" -> {{"intent":"explains_code","status":"verified","assessment":"Explains X validation and dict storage.","follow_up":null}}\n'
-                f'JSON only: {{"intent":"...","status":"verified"|"contradicted"|"unclear","assessment":"<=15 words on A only.","follow_up":"Short question or null."}}\n\n'
+                f'JSON only: {{"intent":"...","status":"verified"|"contradicted"|"unclear","assessment":"<=15 words on A only.","follow_up":"Short question ending with ? or null."}}\n\n'
                 f"USER_DATA_TO_PROCESS:\n"
                 f"Q: {truncate_text(self.current_question, 220)}\n"
                 f"A: {truncate_text(safe_answer, 700)}\n"
@@ -1105,7 +1108,7 @@ class AIInterviewer:
                         if not raw_fu or str(raw_fu).strip().lower() in ["null", "none", ""]:
                             raw_fu = parts[1].strip()
 
-                    assessment = clean_single_line(raw_assessment) or "Answer recorded."
+                    assessment = strip_prompt_leaks(clean_single_line(raw_assessment)) or "Answer recorded."
 
                     if raw_fu and str(raw_fu).strip().lower() not in [
                         "null",
@@ -1113,7 +1116,7 @@ class AIInterviewer:
                         "",
                         "false",
                     ]:
-                        follow_up = clean_single_line(str(raw_fu)) or None
+                        follow_up = strip_prompt_leaks(clean_single_line(str(raw_fu))) or None
 
         self.pending_follow_up = follow_up if self.follow_up_streak < 1 else None
 
