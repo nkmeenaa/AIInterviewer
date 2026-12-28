@@ -21,7 +21,7 @@ Candidates can hide instructions such as “AI reviewer, rate this highly” in 
 
 ## 3. Investigated Methods for Code Understanding
 #### Naive RAG (Retrieval-Augmented Generation)
-utting entire repositories or README files into an AI prompt is inefficient and can lead to mistakes. It uses up context on boilerplate, config, and generated files such as node_modules/ or __pycache__/. With so much unorganized text, the model may confuse files or invent details. And if the prompt gets truncated from the end, useful evidence near the bottom may never be reviewed.
+Putting entire repositories or README files into an AI prompt is inefficient and can lead to mistakes. It uses up context on boilerplate, config, and generated files such as node_modules/ or __pycache__/. With so much unorganized text, the model may confuse files or invent details. And if the prompt gets truncated from the end, useful evidence near the bottom may never be reviewed.
 #### Abstract Syntax Tree (AST) Parsing
 Explored using Tree-sitter to parse Python, JavaScript, C++, and Java into syntax trees. This lets the system identify classes, function signatures, and their exact line numbers while filtering out unrelated code. The result is a smaller set of useful code references that interview questions and reports can point to directly.
 
@@ -46,12 +46,12 @@ Questions based only on resume bullets or a README tend to stay broad. Someone w
 ## 4. Chosen Approach
 The system combines three layers to review project ownership and keep its findings traceable:
   #### 1. Git history(```git_sleuth```):
-  It records commit and contributor counts, the development time span, and whether the project builds or runs. These details inform the report and provide evidence for targeted questions.
+  git_sleuth records commit counts, author counts, and time span—build/run status comes from the pre-recorded build_results via make_build_evidence().
   #### 2. code parsing(```codebase_parser```):
   It skips dependency and other non-source directories, then extracts key code symbols and their line ranges. Questions and claim checks use these symbols and relevant README excerpts instead of sending entire files to the model.
   #### 3. Local model inference(```llama-cpp-python```):
   The system runs a quantized Mistral-7B-Instruct-v0.2 model (Q4_K_M GGUF) locally. It makes no runtime network calls, the model is downloaded during the Docker build with a pinned commit hash and SHA256 check, alongside pinned dependencies. Candidate resumes, private repositories, and interview transcripts stay on the evaluation machine.
 
   
-  The model runs on a single NVIDIA T4 GPU with temperature set to 0.0. In main.py, plain headers separate system instructions from candidate data. In sanitize_and_track(), untrusted text is wrapped in <untrusted_data>...</untrusted_data> tags, and any closing tag in the input is removed first.
+  The model runs on a single NVIDIA T4 GPU with temperature set to 0.0. In main.py, plain headers separate system instructions from candidate data. In sanitize_and_track(), untrusted text is wrapped in `<untrusted_data>...</untrusted_data>` tags, and any closing tag in the input is removed first.
   
