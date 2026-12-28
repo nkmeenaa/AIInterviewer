@@ -126,6 +126,20 @@ def _code_excerpt_for_turn(project, question, answer, max_chars=450):
     return f"Code ({chosen}):\n{excerpt}" if excerpt else ""
 
 
+_IDENT_STOPWORDS = {
+    "async", "function", "class", "public", "private", "protected", "static", "final",
+    "void", "const", "return", "self", "this", "args", "kwargs", "options", "error",
+    "string", "vector", "path", "text", "data", "records", "values", "line", "lines",
+    "write", "canvas", "strokes", "model", "file", "def", "null", "none", "true", "false",
+    "extends", "implements", "int", "float", "bool", "char", "argv", "argc", "std",
+}
+
+_QUESTION_START_RE = re.compile(
+    r"^(?:who|what|when|where|why|how|can|could|would|should|do|does|did|is|are|was|were|will|have|has|had|which|in\s+[^,]+,\s*(?:who|what|when|where|why|how|can|could|would|should|do|does|did|is|are|was|were|will|have|has|had|which))\b",
+    re.IGNORECASE,
+)
+
+
 def _symbol_label(snippet):
     """Extract a function/class name or file basename from an AST snippet line."""
     m = re.search(r"\b(?:def|class|function)\s+([A-Za-z_]\w*)", snippet)
@@ -133,6 +147,64 @@ def _symbol_label(snippet):
         return m.group(1)
     path_part = snippet.split(":", 1)[0].strip()
     return os.path.basename(path_part) if path_part else ""
+
+
+def _snippet_identifiers(snippet):
+    """Return primary symbol name and distinctive parameter/signature identifiers."""
+    primary = _symbol_label(snippet)
+    sig_part = snippet.split("->", 1)[1] if "->" in snippet else snippet
+    params = []
+    seen = {primary.lower()} if primary else set()
+    for tok in re.findall(r"[A-Za-z_][A-Za-z0-9_]{3,}", sig_part):
+        low = tok.lower()
+        if low in seen or low in _IDENT_STOPWORDS:
+            continue
+        seen.add(low)
+        params.append(tok)
+    return primary, params
+
+
+def _snippet_is_used(snippet, past_q_low):
+    primary, params = _snippet_identifiers(snippet)
+    primary_low = primary.lower()
+    if primary_low and re.search(rf"(?<![a-z0-9_]){re.escape(primary_low)}(?![a-z0-9_])", past_q_low):
+        return True
+    matched_params = [
+        p for p in params
+        if re.search(rf"(?<![a-z0-9_]){re.escape(p.lower())}(?![a-z0-9_])", past_q_low)
+    ]
+    if len([p for p in matched_params if len(p) >= 5]) >= 2:
+        return True
+    return any(
+        len(p) >= 8 and (bool(re.search(r"[a-z][A-Z]", p)) or "_" in p)
+        for p in matched_params
+    )
+
+
+def _focus_code_excerpt(project, snippet, max_chars=280):
+    """Fetch the actual code lines for a Focus Symbol snippet so suggest() does not guess."""
+    if not project or not snippet or not project.get("repo_path"):
+        return ""
+    m = re.match(r"(.+?):(\d+)-(\d+)\s*->", snippet.strip())
+    if not m:
+        return ""
+    path, start_s, end_s = m.group(1), int(m.group(2)), int(m.group(3))
+    try:
+        ref = resolve_git_ref(project["repo_path"])
+        raw = git(project["repo_path"], "cat-file", "blob", ref + ":" + path)
+    except RuntimeError:
+        return ""
+    if b"\x00" in raw:
+        return ""
+    lines = raw.decode("utf-8", "replace").splitlines()
+    if not lines:
+        return ""
+    s = max(1, min(start_s, len(lines)))
+    e = max(s, min(end_s, s + 11, len(lines)))
+    excerpt = "\n".join(lines[s - 1 : e])
+    excerpt = DIRECT_INJECTION_RE.sub("[REDACTED ATTEMPTED INJECTION]", excerpt)
+    excerpt = strip_control_tokens(excerpt)
+    return truncate_text(excerpt, max_chars) if excerpt.strip() else ""
 
 
 def _build_suggest_context(project, transcript, fallback_summary):
@@ -148,14 +220,9 @@ def _build_suggest_context(project, transcript, fallback_summary):
     used_snippets = []
     for sn in snippets:
         label = _symbol_label(sn)
-        label_low = label.lower()
-        is_used = bool(
-            label_low
-            and re.search(rf"(?<![a-z0-9_]){re.escape(label_low)}(?![a-z0-9_])", past_q_low)
-        )
-        if is_used:
+        if _snippet_is_used(sn, past_q_low):
             used_snippets.append(sn)
-            if label not in used_labels:
+            if label and label not in used_labels:
                 used_labels.append(label)
         else:
             fresh_snippets.append(sn)
@@ -171,16 +238,19 @@ def _build_suggest_context(project, transcript, fallback_summary):
         if overlap < 2:
             fresh_claims.append(cl)
 
+    focus_snippet = ""
     if fresh_snippets:
         ordered_syms = fresh_snippets
-        focus_line = f"Focus Symbol (unasked): {truncate_text(fresh_snippets[0], 120)}"
+        focus_snippet = fresh_snippets[0]
+        focus_line = f"Focus Symbol (unasked): {truncate_text(focus_snippet, 120)}"
     elif fresh_claims:
         ordered_syms = used_snippets[len(proj_turns) % len(used_snippets):] + used_snippets[:len(proj_turns) % len(used_snippets)] if used_snippets else []
         focus_line = f"Focus Claim (unasked): {truncate_text(fresh_claims[0], 180)}"
     elif used_snippets:
         rot = len(proj_turns) % len(used_snippets)
         ordered_syms = used_snippets[rot:] + used_snippets[:rot]
-        focus_line = f"Focus Symbol (ask a new angle): {truncate_text(ordered_syms[0], 120)}"
+        focus_snippet = ordered_syms[0]
+        focus_line = f"Focus Symbol (ask a new angle): {truncate_text(focus_snippet, 120)}"
     elif claims:
         rot = len(proj_turns) % len(claims)
         focus_line = f"Focus Claim (ask a new angle): {truncate_text(claims[rot], 180)}"
@@ -188,6 +258,11 @@ def _build_suggest_context(project, transcript, fallback_summary):
     else:
         ordered_syms = []
         focus_line = ""
+
+    if focus_snippet:
+        focus_code = _focus_code_excerpt(project, focus_snippet, max_chars=280)
+        if focus_code:
+            focus_line += f"\nFocus Code (actual implementation — ask ONLY what this code does):\n{focus_code}"
 
     if not project.get("repo"):
         context = truncate_text(project.get("detail_context") or project["summary"], 600)
@@ -407,9 +482,10 @@ class AIInterviewer:
 
             statements = []
             if commit_ev is not None:
+                clean_commit_msg = truncate_text(clean_single_line(commit_msg), 180)
                 statements.append(
                     {
-                        "text": f"Repository has {commits} commit(s) across {span_days} day(s) by {len(authors)} author(s); latest commit is: '{commit_msg}'",
+                        "text": f"Repository has {commits} commit(s) across {span_days} day(s) by {len(authors)} author(s); latest commit is: '{clean_commit_msg}'",
                         "evidence": [commit_ev],
                     }
                 )
@@ -789,7 +865,7 @@ class AIInterviewer:
             self.pending_follow_up = None
             self.follow_up_streak += 1
             suggested_reason = clean_single_line(
-                f"Follow-up question to get insights of {self.last_area}."
+                f"Follow-up question to probe deeper into {self.last_area}."
             )
             area = self.last_area
             project = self.last_project
@@ -883,7 +959,7 @@ class AIInterviewer:
                 f"[INST] SYSTEM_INSTRUCTIONS:\n"
                 f"Interview for {self.job_title} on '{proj_name_hint}'. Focus ({area}): {area_guide}\n"
                 f"Prefer questions that someone who only read the code, or asked an AI about it, could not answer well.\n"
-                f"Ask ONE single-line question naming '{proj_name_hint}' on ONE symbol/claim (prefer Focus Symbol/Claim if given; do not combine unrelated symbols, invent files, repeat Previous or Already Covered Symbols, say 'code snippets'/'provided context'/'mentioned technologies', or ask personal questions).{unlinked_hint}\n"
+                f"Ask ONE single-line question naming '{proj_name_hint}' on ONE symbol/claim (prefer Focus Symbol/Claim if given; if Focus Code is shown, ask strictly about what that code actually does — do NOT combine a symbol with an unrelated resume claim or unrelated symbols, invent files, repeat Previous or Already Covered Symbols, say 'code snippets'/'provided context'/'mentioned technologies', or ask personal questions).{unlinked_hint}\n"
                 f"Output strictly 2 lines:\n"
                 f"Question: <one-line question naming '{proj_name_hint}'>\n"
                 f"Reason: <one-line note on what this question tests for {area} — do NOT answer the question; never say 'I' or 'my'>\n\n"
@@ -1034,7 +1110,7 @@ class AIInterviewer:
                 f"Check topic FIRST: if A answers a different topic or pasted UI noise, use 'off_topic'->'unclear'.\n"
                 f"intent:\n"
                 f"- 'no_knowledge': doesn't know/forgot/can't recall (any wording/typo).\n"
-                f"- 'copied_or_wrong': admits copying/AI, or contradicts Reference.\n"
+                f"- 'copied_or_wrong': admits copying/AI, or contradicts the repository or resume.\n"
                 f"- 'refusal_or_gibberish': refuses/deflects or gibberish.\n"
                 f"- 'vague_filler': tiny non-answer ('ok','data','next').\n"
                 f"- 'asks_clarification': asks to clarify/repeat Q.\n"
@@ -1054,7 +1130,7 @@ class AIInterviewer:
                 f"USER_DATA_TO_PROCESS:\n"
                 f"Q: {truncate_text(self.current_question, 220)}\n"
                 f"A: {truncate_text(safe_answer, 700)}\n"
-                f"Reference ({project['name'] if project else 'project'}): {ref_block}\n[/INST]"
+                f"Code & Resume ({project['name'] if project else 'project'}): {ref_block}\n[/INST]"
             )
 
             eval_data, raw_eval_text = llm_json(
@@ -1116,9 +1192,25 @@ class AIInterviewer:
                         "",
                         "false",
                     ]:
-                        follow_up = strip_prompt_leaks(clean_single_line(str(raw_fu))) or None
+                        cand_fu = strip_prompt_leaks(clean_single_line(str(raw_fu))) or None
+                        if cand_fu and "?" not in cand_fu:
+                            if _QUESTION_START_RE.search(cand_fu):
+                                cand_fu = cand_fu.rstrip(".! ") + "?"
+                            else:
+                                cand_fu = None
+                        follow_up = cand_fu
 
-        self.pending_follow_up = follow_up if self.follow_up_streak < 1 else None
+        turn_status = classify_assessment(
+            assessment,
+            llm_status=llm_status,
+            injection_detected=(safe_answer == "[REDACTED ATTEMPTED INJECTION]"),
+            raw_quote=raw_quote,
+        )
+        self.pending_follow_up = (
+            follow_up
+            if (follow_up and self.follow_up_streak < 1 and turn_status != "verified")
+            else None
+        )
 
         evidence_list = []
         if answer_ev is not None:
@@ -1126,12 +1218,6 @@ class AIInterviewer:
             self.collected_evidence.extend(evidence_list)
 
         repo_evidence = project.get("evidence", []) if project else []
-        turn_status = classify_assessment(
-            assessment,
-            llm_status=llm_status,
-            injection_detected=(safe_answer == "[REDACTED ATTEMPTED INJECTION]"),
-            raw_quote=raw_quote,
-        )
         sugg_tokens = _req_tokens(self.suggested_question) if self.suggested_question else []
         same_or_reworded = bool(
             self.current_question == self.suggested_question
@@ -1239,7 +1325,7 @@ class AIInterviewer:
             transcript_text = "\n".join(
                 [
                     f"T{t['turn']}[{t.get('area', 'general')}|{t.get('project') or 'general'}|{t.get('status', 'unclear')}]: "
-                    f"Q={truncate_text(t['question'], 65)} | Eval={truncate_text(t['assessment'], 75)}"
+                    f"Q={truncate_text(t['question'], 55)} | Eval={truncate_text(t['assessment'], 65)}"
                     for t in self.interview_transcript
                 ]
             )
@@ -1277,7 +1363,7 @@ class AIInterviewer:
                 f"AreaStats: {area_stats_text}\n"
                 f"SecurityAlerts: {truncate_text(alerts_summary, 400)}\n"
                 f"Reqs:\n{truncate_text(req_prompt_text, 420)}\n"
-                f"Turns:\n{truncate_text(transcript_text, 850)}\n[/INST]"
+                f"Turns:\n{truncate_text(transcript_text, 1400)}\n[/INST]"
             )
 
             eval_data = llm_json(self.llm, prompt, max_tokens=220)
@@ -1321,15 +1407,12 @@ class AIInterviewer:
                 if isinstance(raw_jf, list):
                     llm_job_fit = raw_jf
 
-        if (
-            self.security_alerts
-            and sum(
-                1
-                for t in self.interview_transcript
-                if t.get("answer") == "[REDACTED ATTEMPTED INJECTION]"
-            )
-            >= 1
-        ):
+        injection_turns = sum(
+            1
+            for t in self.interview_transcript
+            if t.get("answer") == "[REDACTED ATTEMPTED INJECTION]"
+        )
+        if self.security_alerts and injection_turns >= 1:
             final_verdict = "Not Author"
 
         verified_turns = sum(
@@ -1342,6 +1425,12 @@ class AIInterviewer:
             contradicted_turns >= 4 and contradicted_turns > verified_turns
         ):
             final_verdict = "Not Author"
+        elif (
+            final_verdict == "Not Author"
+            and contradicted_turns == 0
+            and injection_turns == 0
+        ):
+            final_verdict = "Inconclusive"
 
         all_repo_evidence = []
         for p in self.projects:
@@ -1640,7 +1729,8 @@ class AIInterviewer:
                     job_fit_score = 1
                 if eval_data.get("reason"):
                     reason_text = (
-                        clean_single_line(str(eval_data["reason"])) or reason_text
+                        strip_prompt_leaks(clean_single_line(str(eval_data["reason"])))
+                        or reason_text
                     )
 
             if (
@@ -1674,15 +1764,15 @@ class AIInterviewer:
                 }
             )
 
-        # Deterministic sort: verified ownership & job fit first, then LLM fit, skills, candidate id
+        # Deterministic sort: verified ownership, job fit points, skills, then LLM fit and candidate id
         sorted_reports = sorted(
             scored_reports,
             key=lambda x: (
                 x["verdict_score"],
                 -x["author_projects"],
                 -x["job_fit_points"],
-                -x["job_fit"],
                 -x["skill_points"],
+                -x["job_fit"],
                 x["candidate"],
             ),
         )

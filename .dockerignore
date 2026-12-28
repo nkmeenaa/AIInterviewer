@@ -19,4 +19,5 @@ examples/
 harness/
 ranking/
 schemas/
+tests/
 *.md
