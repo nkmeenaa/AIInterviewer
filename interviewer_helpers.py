@@ -926,7 +926,7 @@ def normalize_verdict(value, default="Inconclusive"):
     return raw if raw in ("Author", "Not Author", "Inconclusive") else default
 
 
-def build_heuristics(projects):
+def build_heuristics(projects, security_alerts=None):
     heuristics = []
     for p in projects:
         if not p.get("repo"):
@@ -987,6 +987,21 @@ def build_heuristics(projects):
                     else "Build or run issue detected"
                 ),
                 "source": "Pre-recorded container build_results check",
+            }
+        )
+    if security_alerts is not None:
+        alert_count = len(security_alerts)
+        heuristics.append(
+            {
+                "name": "Prompt injection alerts detected",
+                "raw_value": alert_count,
+                "threshold": 0,
+                "verdict": (
+                    "No prompt injection alerts detected"
+                    if alert_count == 0
+                    else f"{alert_count} prompt injection alert(s) detected"
+                ),
+                "source": "Two-stage regex and LLM prompt-injection scanner",
             }
         )
     return heuristics

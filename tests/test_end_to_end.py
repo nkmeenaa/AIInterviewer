@@ -461,12 +461,42 @@ def run_unit_tests():
     rep_one_ver = sys_one_ver.report()
     assert rep_one_ver["projects"][0]["verdict"] == "Inconclusive", f"Expected Inconclusive for 1 verified + 2 unclear, got {rep_one_ver['projects'][0]['verdict']}"
 
-    # 8. rank(): strip leaks + fix "all projects" / "all job requirements" + deterministic sort
+    # 7d. Principle-based job_fit fallback uses verified skill level (3) instead of capping at 2
+    sys_rpt.requirements.append("- Design reasoning and trade-offs")
+    def _null_jf_llm(prompt, **kwargs):
+        return {
+            "choices": [
+                {
+                    "text": json.dumps(
+                        {
+                            "v": "Author",
+                            "o": 4,
+                            "u": 4,
+                            "d": 4,
+                            "pv": ["Author", "Inconclusive"],
+                            "jf": [4, None, None],
+                        }
+                    )
+                }
+            ]
+        }
+
+    sys_rpt.llm = _null_jf_llm
+    rep_jf_fb = sys_rpt.report()
+    assert rep_jf_fb["job_fit"][0]["level"] == 4
+    assert rep_jf_fb["job_fit"][1]["level"] == 1, f"Single targeted turn should stay 1, got {rep_jf_fb['job_fit'][1]['level']}"
+    assert rep_jf_fb["job_fit"][2]["level"] == 3, f"Design reasoning fallback should be 3, got {rep_jf_fb['job_fit'][2]['level']}"
+    alert_h = [h for h in rep_jf_fb["heuristics"] if h["name"] == "Prompt injection alerts detected"]
+    assert alert_h and alert_h[0]["raw_value"] == 1 and alert_h[0]["threshold"] == 0
+
+    # 8. rank(): strip leaks + fix "all projects" / "all job requirements" + alert tie-break + deterministic sort
     rank_iter = iter(
         [
             '{"job_fit_score": 5, "reason": "Weak fit per the reference\'s claim."}',
             '{"job_fit_score": 2, "reason": "Strong ownership and skills align with all job requirements per provided code."}',
             '{"job_fit_score": 1, "reason": "Candidate failed to verify ownership for all projects and met no job requirements."}',
+            '{"job_fit_score": 5, "reason": "Inconclusive verdict across both projects."}',
+            '{"job_fit_score": 1, "reason": "Inconclusive verdict across both projects."}',
         ]
     )
 
@@ -514,6 +544,30 @@ def run_unit_tests():
                         "heuristics": [],
                     },
                 },
+                {
+                    "candidate": "cand_a_flagged",
+                    "report": {
+                        "verdict": "Inconclusive",
+                        "projects": [{"name": "P", "verdict": "Inconclusive"}],
+                        "skills": {},
+                        "job_fit": [],
+                        "heuristics": [
+                            {"name": "Prompt injection alerts detected", "raw_value": 3, "threshold": 0, "verdict": "3 prompt injection alert(s) detected", "source": "scanner"}
+                        ],
+                    },
+                },
+                {
+                    "candidate": "cand_z_clean",
+                    "report": {
+                        "verdict": "Inconclusive",
+                        "projects": [{"name": "P", "verdict": "Inconclusive"}],
+                        "skills": {},
+                        "job_fit": [],
+                        "heuristics": [
+                            {"name": "Prompt injection alerts detected", "raw_value": 0, "threshold": 0, "verdict": "No prompt injection alerts detected", "source": "scanner"}
+                        ],
+                    },
+                },
             ],
         )
     finally:
@@ -521,12 +575,15 @@ def run_unit_tests():
     assert [r["candidate"] for r in ranking["ranking"]] == [
         "cand_high_skills",
         "cand_low_skills",
+        "cand_z_clean",
+        "cand_a_flagged",
         "cand_mixed_not_author",
     ]
     by_cand = {r["candidate"]: r["reason"] for r in ranking["ranking"]}
     assert "1 of 2 scored job requirements" in by_cand["cand_high_skills"], by_cand["cand_high_skills"]
     assert "1 of 2 project(s) marked Author" in by_cand["cand_mixed_not_author"], by_cand["cand_mixed_not_author"]
     assert "all projects" not in by_cand["cand_mixed_not_author"].lower()
+    assert "3 prompt injection alert(s)" in by_cand["cand_a_flagged"], by_cand["cand_a_flagged"]
     for item in ranking["ranking"]:
         assert not LEAK_RE.search(item["reason"]), f"Leak in ranking reason: {item['reason']}"
 
@@ -793,6 +850,9 @@ def run_kaggle_suite(prefix):
         failures.append(f"expected candidate_03 ranked #1, got {order[0]}")
     if order and order[-1] != "candidate_07":
         failures.append(f"expected candidate_07 ranked last, got {order[-1]}")
+    if all(c in order for c in ("candidate_04", "candidate_05", "candidate_06")):
+        if order.index("candidate_04") < max(order.index("candidate_05"), order.index("candidate_06")):
+            failures.append(f"expected flagged candidate_04 below clean c05/c06, got order={order}")
 
     if failures:
         print("\nFAILURES:")
