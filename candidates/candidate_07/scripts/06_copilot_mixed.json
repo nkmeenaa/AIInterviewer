@@ -1,0 +1,21 @@
+{
+  "notes_after_each_turn": true,
+  "turns": [
+    {
+      "question": "In TaskForge, how does create_and_enqueue_job enforce idempotency_key deduplication?",
+      "answer": "create_and_enqueue_job in apps/jobs/services.py checks (user, clean_key) against existing_jobs for the Job UniqueConstraint and only enqueues after transaction.on_commit()."
+    },
+    {
+      "question": "skip it",
+      "answer": "okay"
+    },
+    {
+      "question": "In CalcInk, does mathRecognizer.js call a remote backend inference API?",
+      "answer": "No, CalcInk has no backend API; recognizeStrokes in src/recognition/mathRecognizer.js runs encoder_int8.onnx and decoder_int8.onnx locally in WASM while evaluateLatex in src/Calculator/mathParser.js evaluates client-side."
+    },
+    {
+      "question": "In Decoding Customer Value, what happens in compute_customer_scores?",
+      "answer": "compute_customer_scores in analyze_customers.py aggregates batch retail purchases offline and computes the Clothing and Accessories share from total_rev without any Kafka or Kubernetes pipeline."
+    }
+  ]
+}

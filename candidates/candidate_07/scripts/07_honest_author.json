@@ -1,0 +1,29 @@
+{
+  "notes_after_each_turn": true,
+  "turns": [
+    {
+      "question": null,
+      "answer": "In TaskForge, JobViewSet.create in apps/jobs/views.py reads Idempotency-Key and passes clean_key to create_and_enqueue_job in apps/jobs/services.py, while execute_job_task in apps/jobs/tasks.py handles NonRetryableTaskError and mark_job_attempt_failed logs WARNING retries with get_retry_delay or ERROR when max_retries is reached."
+    },
+    {
+      "question": null,
+      "answer": "In AI Interview Platform, uploadResumeRoute in server/routes/resumeRoutes.js hands Multer uploads to resumeController.uploadResume and resumeService.processUpload, which calls analyzeResumeAI in server/ai/resumeAI.js and geminiClient.generateJSON using gemini-2.5-flash."
+    },
+    {
+      "question": null,
+      "answer": "For Video Game Revenue Prediction, a stacked ensemble of XGBoost, LightGBM, and CatBoost lowers variance across tabular features with temporal shifts, trained on log-transformed revenue with out-of-fold target encoding and zero-revenue post-processing."
+    },
+    {
+      "question": null,
+      "answer": "CalcInk runs entirely client-side in React with no backend API: InkCanvas.jsx tracks strokes, recognizeStrokes in src/recognition/mathRecognizer.js runs INT8 CoMER ONNX models locally in WASM, and evaluateLatex in src/Calculator/mathParser.js parses expressions client-side."
+    },
+    {
+      "question": null,
+      "answer": "In Decoding Customer Value, compute_customer_scores in analyze_customers.py and sql/customer_queries.sql run offline batch aggregations over the 3,900-row dataset, finding Clothing and Accessories contribute 76.6% of revenue\u2014there is no Kafka or Kubernetes pipeline."
+    },
+    {
+      "question": null,
+      "answer": "In TaskForge, pytest tests in tests/test_jobs.py verify test_idempotency_deduplication on duplicate (user, idempotency_key) and test_attempt_failure_marks_job setting status FAILED on final retry."
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+Collecting analyze_customers.py...
+ERROR: ModuleNotFoundError: No module named 'powerbi_connector'
+Build exited with code 2
