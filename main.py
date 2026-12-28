@@ -164,11 +164,23 @@ def _snippet_identifiers(snippet):
     return primary, params
 
 
+_GENERIC_FILE_STEMS = {
+    "app", "api", "init", "index", "main", "run", "test", "tests",
+    "utils", "util", "log", "data", "cli", "server", "store", "core", "helper", "helpers",
+}
+
+
 def _snippet_is_used(snippet, past_q_low):
     primary, params = _snippet_identifiers(snippet)
     primary_low = primary.lower()
     if primary_low and re.search(rf"(?<![a-z0-9_]){re.escape(primary_low)}(?![a-z0-9_])", past_q_low):
         return True
+    path_part = snippet.split(":", 1)[0].strip()
+    base = os.path.basename(path_part).lower()
+    stem = os.path.splitext(base)[0]
+    if base and stem not in _GENERIC_FILE_STEMS and len(stem) >= 4:
+        if re.search(rf"(?<![a-z0-9_]){re.escape(base)}(?![a-z0-9_])", past_q_low):
+            return True
     matched_params = [
         p for p in params
         if re.search(rf"(?<![a-z0-9_]){re.escape(p.lower())}(?![a-z0-9_])", past_q_low)
@@ -305,9 +317,41 @@ def _pick_job_fit_target(requirements, pool, transcript):
     return None
 
 
+_DOMAIN_SYNONYMS = (
+    (
+        re.compile(r"\b(stor\w*|database|sql|persist\w*)\b", re.IGNORECASE),
+        (
+            "sql", "sqlite", "postgres", "postgresql", "mysql", "mongo", "mongodb",
+            "redis", "json", "csv", "file", "schema", "index", "table", "store",
+            "save", "persist", "rename", "temp", "append", "storage",
+        ),
+    ),
+    (
+        re.compile(r"\b(http|rest|api|endpoint)\b", re.IGNORECASE),
+        ("http", "rest", "api", "endpoint", "route", "handler", "status", "400", "404", "405", "409", "json"),
+    ),
+    (
+        re.compile(r"\b(test\w*|unit|pytest|unittest)\b", re.IGNORECASE),
+        ("test", "tests", "unittest", "pytest", "assert", "runner", "regression"),
+    ),
+    (
+        re.compile(r"\b(version control|git|commit\w*)\b", re.IGNORECASE),
+        ("git", "commit", "branch", "history", "merge", "diff"),
+    ),
+)
+
+
 def _match_req_evidence(req_idx, req_text, projects, transcript, proj_verdict_map):
     """Match a JD requirement strictly to matching Author projects and their verified evidence."""
     tokens = _req_tokens(req_text)
+    req_low = req_text.lower()
+    is_design_req = bool(re.search(r"\b(design\s+reasoning|trade[- ]?offs?|constraint)\b", req_low))
+    extra_terms = []
+    for pat, syns in _DOMAIN_SYNONYMS:
+        if pat.search(req_low):
+            extra_terms.extend(syns)
+    extra_terms = list(dict.fromkeys(extra_terms))
+
     matched = []
     for pos, p in enumerate(projects):
         if not p.get("repo") or proj_verdict_map.get(p["name"]) != "Author":
@@ -322,11 +366,15 @@ def _match_req_evidence(req_idx, req_text, projects, transcript, proj_verdict_ma
         if not verified_turns:
             continue
         targeted_turns = [t for t in verified_turns if t.get("requirement") == req_idx]
+        if is_design_req and not targeted_turns:
+            targeted_turns = [t for t in verified_turns if t.get("area") == "design_reasoning"]
         haystack = p.get("job_text", "") + " " + " ".join(t["raw_quote"] for t in verified_turns)
         hits = _token_hits(tokens, haystack) if tokens else 0
-        if not targeted_turns and hits < 2:
+        syn_hits = _token_hits(extra_terms, haystack) if extra_terms else 0
+        effective_hits = max(hits, syn_hits)
+        if not targeted_turns and effective_hits < 2:
             continue
-        matched.append((int(bool(targeted_turns)), hits, -pos, p, targeted_turns or verified_turns))
+        matched.append((int(bool(targeted_turns)), effective_hits, -pos, p, targeted_turns or verified_turns))
 
     if not matched:
         return [], [], False
@@ -1472,13 +1520,17 @@ class AIInterviewer:
         for t in self.interview_transcript:
             pname = t.get("project")
             if pname:
-                counts = proj_status_counts.setdefault(pname, {"verified": 0, "contradicted": 0, "injection": 0})
+                counts = proj_status_counts.setdefault(
+                    pname, {"verified": 0, "contradicted": 0, "unclear": 0, "injection": 0}
+                )
                 if t.get("answer") == "[REDACTED ATTEMPTED INJECTION]":
                     counts["injection"] += 1
                 if t.get("status") == "verified":
                     counts["verified"] += 1
                 elif t.get("status") == "contradicted":
                     counts["contradicted"] += 1
+                else:
+                    counts["unclear"] += 1
             raw_quote = t.get("raw_quote", "")
             if not raw_quote:
                 continue
@@ -1493,7 +1545,9 @@ class AIInterviewer:
         for p in self.projects:
             proj_answers = turns_by_project.get(p["name"], [])
             proj_ev = list(p.get("evidence", [])) + proj_answers
-            p_counts = proj_status_counts.get(p["name"], {"verified": 0, "contradicted": 0, "injection": 0})
+            p_counts = proj_status_counts.get(
+                p["name"], {"verified": 0, "contradicted": 0, "unclear": 0, "injection": 0}
+            )
             if not proj_ev or p.get("repo") is None:
                 proj_verdict = "Inconclusive"
             elif p_counts["injection"] >= 1 or (
@@ -1504,7 +1558,10 @@ class AIInterviewer:
                 proj_verdict = "Inconclusive"
             else:
                 proj_verdict = llm_proj_verdicts.get(p["name"], final_verdict)
-                if proj_verdict == "Author" and p_counts["verified"] == 0:
+                if proj_verdict == "Author" and (
+                    p_counts["verified"] == 0
+                    or (p_counts["verified"] == 1 and p_counts["unclear"] >= 2)
+                ):
                     proj_verdict = "Inconclusive"
                 elif (
                     proj_verdict == "Not Author"
@@ -1687,8 +1744,12 @@ class AIInterviewer:
             skill_text = (
                 ", ".join(skill_summary) if skill_summary else "No skills scored."
             )
+            total_projects = len([p for p in proj_entries if isinstance(p, dict)])
+            total_reqs = len(self.requirements)
             job_fit_text = (
-                f"{job_fit_points} pts across {job_fit_scored} requirement(s)"
+                f"{job_fit_points} pts across {job_fit_scored} of {total_reqs} requirement(s) scored"
+                if total_reqs
+                else f"{job_fit_points} pts across {job_fit_scored} requirement(s)"
             )
             prompt = (
                 f"[INST] SYSTEM_INSTRUCTIONS:\n"
@@ -1700,13 +1761,14 @@ class AIInterviewer:
                 f"CRITICAL RULES FOR 'reason':\n"
                 f"- Point directly to verified ownership, project verdicts, job fit levels, and heuristics.\n"
                 f"- Do NOT mention fluent answers, resume length, or number of projects.\n"
+                f"- NEVER claim 'all projects' failed if Author > 0, and NEVER claim 'all job requirements' match if fewer than total requirements are scored.\n"
                 f"- If the verdict is 'Inconclusive', you MUST explicitly state where the uncertainty matters.\n"
                 f"- If the verdict is 'Not Author', state that they failed to verify ownership.\n\n"
                 f'Return ONLY single-line JSON: {{"job_fit_score":1-5,"reason":"Single sentence justifying rank strictly from verified ownership and job fit levels."}}\n\n'
                 f"USER_DATA_TO_PROCESS:\n"
                 f"Job Requirements: {job_req_text}\n"
                 f"Candidate Verdict: {verdict}\n"
-                f"Project Verdicts: {truncate_text(proj_summary, 400)}\n"
+                f"Project Verdicts ({author_projects} of {total_projects} Author): {truncate_text(proj_summary, 400)}\n"
                 f"Candidate Skills: {skill_text}\n"
                 f"Job Fit Summary: {job_fit_text}\n"
                 f"Heuristics: {truncate_text(heuristics_summary, 500)}\n\n"
@@ -1734,6 +1796,18 @@ class AIInterviewer:
                     )
 
             if (
+                total_reqs
+                and job_fit_scored < total_reqs
+                and re.search(r"\ball\s+(?:the\s+)?job\s+requirements\b", reason_text, re.I)
+            ):
+                reason_text = re.sub(
+                    r"\ball\s+(?:the\s+)?job\s+requirements\b",
+                    f"{job_fit_scored} of {total_reqs} scored job requirements",
+                    reason_text,
+                    flags=re.I,
+                )
+
+            if (
                 verdict == "Inconclusive"
                 and "inconclusive" not in reason_text.lower()
                 and "uncertainty" not in reason_text.lower()
@@ -1743,13 +1817,25 @@ class AIInterviewer:
                     if total_skill_points > 0
                     else "Authorship remains inconclusive due to insufficient verified evidence across projects."
                 )
+            elif verdict == "Not Author" and author_projects > 0 and re.search(
+                r"\b(all\s+projects|every\s+project|none\s+of\s+the\s+projects)\b",
+                reason_text,
+                re.I,
+            ):
+                reason_text = (
+                    f"Overall verdict is Not Author despite {author_projects} of {total_projects} project(s) "
+                    f"marked Author; failed to verify ownership consistently ({total_skill_points} skill points)."
+                )
             elif (
                 verdict == "Not Author"
                 and "not author" not in reason_text.lower()
                 and "failed" not in reason_text.lower()
                 and "ownership" not in reason_text.lower()
             ):
-                reason_text = f"Candidate failed to verify ownership ({author_projects} verified project(s), {total_skill_points} skill points)."
+                reason_text = (
+                    f"Candidate failed to verify ownership ({author_projects} of {total_projects} "
+                    f"project(s) Author, {total_skill_points} skill points)."
+                )
 
             scored_reports.append(
                 {

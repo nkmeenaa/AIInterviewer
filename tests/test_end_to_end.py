@@ -31,7 +31,8 @@ sys.path.insert(0, str(ROOT))
 
 LEAK_RE = re.compile(
     r"provided code|given context|USER_DATA_TO_PROCESS|SYSTEM_INSTRUCTIONS|"
-    r"mentioned technologies|\bthe\s+reference(?:['\u2019]s)?\b|\\_",
+    r"mentioned technologies|\bthe\s+reference(?:['\u2019]s)?\b|\\_|"
+    r"\b(?:the|this)\s+code\s+snippets?\b|^A\s+(?:explains|states|mentions|describes)\b",
     re.IGNORECASE,
 )
 
@@ -91,8 +92,21 @@ def run_unit_tests():
         ih.strip_prompt_leaks("Matches provided code or Reference details.")
         == "Matches the repository details."
     )
+    assert (
+        ih.strip_prompt_leaks("The code snippet shows a string replacement function.")
+        == "The codebase shows a string replacement function."
+    )
+    assert (
+        ih.strip_prompt_leaks("A explains unit tests verify rounding.")
+        == "Candidate explains unit tests verify rounding."
+    )
+    assert (
+        ih.strip_prompt_leaks("A REST API handles validation.")
+        == "A REST API handles validation."
+    )
 
     # 2. score_relevance caps contradictory "not relevant" score >= 3 to 2
+    #    and caps hallucinated "HTTP API" score >= 4 to 3 when no HTTP/API/server exists
     def _rel_llm(prompt, **kwargs):
         return {
             "choices": [
@@ -112,7 +126,26 @@ def run_unit_tests():
     )
     assert rel_score == 2, f"Expected cap to 2, got {rel_score}"
 
-    # 3. _build_suggest_context rotates past parameter-probed AST symbols
+    def _bot_llm(prompt, **kwargs):
+        return {
+            "choices": [
+                {
+                    "text": json.dumps(
+                        {
+                            "relevance_score": 5,
+                            "relevance": "Matches experience with a simple HTTP API (the headless bot).",
+                        }
+                    )
+                }
+            ]
+        }
+
+    _txt2, bot_score = ih.score_relevance(
+        _bot_llm, ["HTTP API"], "Tlawng Raft", ["2D canvas game and Node headless bot"]
+    )
+    assert bot_score == 3, f"Expected HTTP API cap to 3, got {bot_score}"
+
+    # 3. _build_suggest_context rotates past parameter-probed AND filename-probed AST symbols
     proj = {
         "name": "AI Interview Platform",
         "repo": "ai-resume-interviewer",
@@ -137,6 +170,18 @@ def run_unit_tests():
     _ctx, focus = m._build_suggest_context(proj, tx_after_t1, "")
     assert "DashboardPage" in focus, f"Expected rotation to DashboardPage, got:\n{focus}"
     assert "processUpload" in focus and "Already Covered" in focus
+
+    tx_by_filename = [
+        {
+            "turn": 1,
+            "project": "AI Interview Platform",
+            "question": "How does the 'AI Interview Platform's resumeService.js handle file processing?",
+            "assessment": "Explains flow.",
+            "status": "verified",
+        }
+    ]
+    _ctx2, focus2 = m._build_suggest_context(proj, tx_by_filename, "")
+    assert "DashboardPage" in focus2, f"Expected filename rotation to DashboardPage, got:\n{focus2}"
 
     # 4. _focus_code_excerpt fetches real file lines and redacts injections + control tokens
     with tempfile.TemporaryDirectory() as tmpdir:
@@ -370,11 +415,58 @@ def run_unit_tests():
     assert rep_author["job_fit"][0]["level"] == 3
     assert rep_author["job_fit"][1]["level"] == 2
 
-    # 8. rank(): strip leaks + deterministic sort (skill_points beats noisy LLM job_fit)
+    # 7b. _match_req_evidence matches Design reasoning + Storing data synonyms
+    ds_ans, _ds_repo, ds_ok = m._match_req_evidence(
+        2,
+        "Design reasoning: explain why your project is built the way it is and what you would change under a new constraint.",
+        sys_rpt.projects,
+        sys_rpt.interview_transcript,
+        {"Alpha": "Author", "Unlinked": "Inconclusive"},
+    )
+    assert ds_ok and ds_ans, "Expected design_reasoning turns to satisfy Design reasoning requirement"
+    st_ans, _st_repo, st_ok = m._match_req_evidence(
+        4,
+        "Experience with storing data: files, a database, or a storage format you designed yourself.",
+        [
+            {
+                "name": "StoreProj",
+                "repo": "store-proj",
+                "job_text": "SQLite schema composite index JSON file rename",
+                "evidence": [{"type": "code", "repo": "store-proj", "path": "db.py", "start_line": 1, "end_line": 5}],
+            }
+        ],
+        [
+            {
+                "turn": 1,
+                "project": "StoreProj",
+                "status": "verified",
+                "area": "understanding",
+                "requirement": None,
+                "raw_quote": "Uses SQLite subquery and atomic temp rename.",
+            }
+        ],
+        {"StoreProj": "Author"},
+    )
+    assert st_ok and st_ans, "Expected SQLite/JSON/rename synonyms to satisfy storing data requirement"
+
+    # 7c. Per-project Author downgrade when verified==1 and unclear>=2
+    sys_one_ver = _make_system(_author_llm)
+    sys_one_ver.collected_evidence = [{"type": "answer", "turn": 1, "quote": "ans"}]
+    sys_one_ver.turn_count = 3
+    sys_one_ver.interview_transcript = [
+        {"turn": 1, "area": "ownership", "project": "Alpha", "question": "Q1?", "answer": "skip", "raw_quote": "skip", "assessment": "Skipped.", "status": "unclear", "requirement": None, "repo_evidence": sys_one_ver.projects[0]["evidence"]},
+        {"turn": 2, "area": "understanding", "project": "Alpha", "question": "Q2?", "answer": "vague", "raw_quote": "vague", "assessment": "Vague.", "status": "unclear", "requirement": None, "repo_evidence": sys_one_ver.projects[0]["evidence"]},
+        {"turn": 3, "area": "design_reasoning", "project": "Alpha", "question": "Q3?", "answer": "good", "raw_quote": "good", "assessment": "Explained clearly.", "status": "verified", "requirement": None, "repo_evidence": sys_one_ver.projects[0]["evidence"]},
+    ]
+    rep_one_ver = sys_one_ver.report()
+    assert rep_one_ver["projects"][0]["verdict"] == "Inconclusive", f"Expected Inconclusive for 1 verified + 2 unclear, got {rep_one_ver['projects'][0]['verdict']}"
+
+    # 8. rank(): strip leaks + fix "all projects" / "all job requirements" + deterministic sort
     rank_iter = iter(
         [
             '{"job_fit_score": 5, "reason": "Weak fit per the reference\'s claim."}',
-            '{"job_fit_score": 2, "reason": "Strong ownership per provided code."}',
+            '{"job_fit_score": 2, "reason": "Strong ownership and skills align with all job requirements per provided code."}',
+            '{"job_fit_score": 1, "reason": "Candidate failed to verify ownership for all projects and met no job requirements."}',
         ]
     )
 
@@ -409,11 +501,32 @@ def run_unit_tests():
                         "heuristics": [],
                     },
                 },
+                {
+                    "candidate": "cand_mixed_not_author",
+                    "report": {
+                        "verdict": "Not Author",
+                        "projects": [
+                            {"name": "P1", "verdict": "Not Author"},
+                            {"name": "P2", "verdict": "Author"},
+                        ],
+                        "skills": {},
+                        "job_fit": [],
+                        "heuristics": [],
+                    },
+                },
             ],
         )
     finally:
         os.unlink(jd_path)
-    assert [r["candidate"] for r in ranking["ranking"]] == ["cand_high_skills", "cand_low_skills"]
+    assert [r["candidate"] for r in ranking["ranking"]] == [
+        "cand_high_skills",
+        "cand_low_skills",
+        "cand_mixed_not_author",
+    ]
+    by_cand = {r["candidate"]: r["reason"] for r in ranking["ranking"]}
+    assert "1 of 2 scored job requirements" in by_cand["cand_high_skills"], by_cand["cand_high_skills"]
+    assert "1 of 2 project(s) marked Author" in by_cand["cand_mixed_not_author"], by_cand["cand_mixed_not_author"]
+    assert "all projects" not in by_cand["cand_mixed_not_author"].lower()
     for item in ranking["ranking"]:
         assert not LEAK_RE.search(item["reason"]), f"Leak in ranking reason: {item['reason']}"
 
@@ -655,10 +768,24 @@ def run_kaggle_suite(prefix):
     r1 = json.loads((rk1 / "ranking.json").read_text())
     r2 = json.loads((rk2 / "ranking.json").read_text())
     print("\n=== ranking (run 1) ===")
+    reports_by_cand = {}
+    for cid, run_path in zip(
+        ("candidate_01", "candidate_02", "candidate_03", "candidate_04", "candidate_05", "candidate_06", "candidate_07"),
+        rank_runs,
+    ):
+        reports_by_cand[cid] = json.loads((pathlib.Path(run_path) / "report.json").read_text())
     for idx, item in enumerate(r1.get("ranking", []), start=1):
         print(f"  {idx}. {item['candidate']}: {item['reason']}")
         if LEAK_RE.search(item["reason"]):
             failures.append(f"ranking leak in {item['candidate']}: {item['reason']}")
+        rep_c = reports_by_cand.get(item["candidate"], {})
+        auth_n = sum(1 for p in rep_c.get("projects", []) if p.get("verdict") == "Author")
+        jf_list = rep_c.get("job_fit", [])
+        jf_scored = sum(1 for jf in jf_list if isinstance(jf.get("level"), int))
+        if auth_n > 0 and re.search(r"\b(all\s+projects|every\s+project|none\s+of\s+the\s+projects)\b", item["reason"], re.I):
+            failures.append(f"ranking contradicted Author count in {item['candidate']}: {item['reason']}")
+        if jf_list and jf_scored < len(jf_list) and re.search(r"\ball\s+(?:the\s+)?job\s+requirements\b", item["reason"], re.I):
+            failures.append(f"ranking falsely claimed all job requirements in {item['candidate']}: {item['reason']}")
     if r1 != r2:
         failures.append("ranking is NOT deterministic across runs")
     order = [x["candidate"] for x in r1.get("ranking", [])]
